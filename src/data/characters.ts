@@ -26,62 +26,62 @@ export const FACTIONS: Record<FactionId, FactionInfo> = {
 
 export const CHARACTERS: CharacterInfo[] = [
   {
-    id: 'libai', faction: 'poetry', name: '李墨白', title: '青莲剑仙',
-    weapon: '流光青莲剑', ultName: '飞花破晓', ultEn: 'PETAL DAWNBREAKER',
+    id: 'libai', faction: 'poetry', name: '曹操', title: '魏武帝',
+    weapon: '倚天剑', ultName: '对酒当歌', ultEn: 'PETAL DAWNBREAKER',
     baseHp: 1000, baseAtk: 145, primary: '#F59E0B', secondary: '#FEF08A', dark: '#451A03',
     style: 'sword', hair: 'long-flow', visor: false, halo: 'lotus'
   },
   {
-    id: 'yian', faction: 'poetry', name: '易安', title: '清照词魂',
-    weapon: '鎏金玉笛 · 朱墨卷', ultName: '醉花斩月', ultEn: 'CRIMSON VERSE SLASH',
+    id: 'yian', faction: 'poetry', name: '曹植', title: '七步才子',
+    weapon: '七步诗卷', ultName: '洛神赋', ultEn: 'CRIMSON VERSE SLASH',
     baseHp: 980, baseAtk: 148, primary: '#F97316', secondary: '#FDE68A', dark: '#431407',
     style: 'flute', hair: 'bun-ribbon', visor: false, halo: 'scroll'
   },
   {
-    id: 'xiangyu', faction: 'history', name: '项天穹', title: '玄甲霸王',
-    weapon: '龙纹霸王戟', ultName: '史海镇魂', ultEn: 'CHRONICLE OBLITERATION',
+    id: 'xiangyu', faction: 'history', name: '关羽', title: '武圣',
+    weapon: '青龙偃月刀', ultName: '青龙斩', ultEn: 'CHRONICLE OBLITERATION',
     baseHp: 1150, baseAtk: 140, primary: '#EF4444', secondary: '#FDE047', dark: '#450A0A',
     style: 'halberd', hair: 'crown-plume', visor: true, halo: 'dragon'
   },
   {
-    id: 'zhuge', faction: 'history', name: '诸葛玄', title: '赤壁谋圣',
-    weapon: '赛博八卦羽扇', ultName: '东风破阵', ultEn: 'BAGUA TEMPEST PROTOCOL',
+    id: 'zhuge', faction: 'history', name: '张飞', title: '燕人猛将',
+    weapon: '丈八蛇矛', ultName: '长坂吼', ultEn: 'BAGUA TEMPEST PROTOCOL',
     baseHp: 1150, baseAtk: 136, primary: '#DC2626', secondary: '#FCA5A5', dark: '#3B0712',
-    style: 'fan', hair: 'taoist-crown', visor: true, halo: 'bagua'
+    style: 'halberd', hair: 'taoist-crown', visor: true, halo: 'bagua'
   },
   {
-    id: 'lujing', faction: 'cinema', name: '陆镜川', title: '霓虹导影',
-    weapon: '量子胶片刃', ultName: '影幕终章', ultEn: 'FINAL CUT OVERDRIVE',
+    id: 'lujing', faction: 'cinema', name: '貂蝉', title: '闭月',
+    weapon: '月影双环', ultName: '闭月舞', ultEn: 'FINAL CUT OVERDRIVE',
     baseHp: 1000, baseAtk: 142, primary: '#A855F7', secondary: '#E879F9', dark: '#2E1065',
-    style: 'filmblade', hair: 'cyber-spike', visor: true, halo: 'reel'
+    style: 'daggers', hair: 'cyber-spike', visor: true, halo: 'reel'
   },
   {
-    id: 'sunishang', faction: 'cinema', name: '苏霓裳', title: '千面影后',
-    weapon: '幻光棱镜双刃', ultName: '黄金帧杀', ultEn: 'PRISM FRAME EXECUTION',
+    id: 'sunishang', faction: 'cinema', name: '孙尚香', title: '枭姬',
+    weapon: '日月乾坤圈', ultName: '乾坤一掷', ultEn: 'PRISM FRAME EXECUTION',
     baseHp: 980, baseAtk: 146, primary: '#C026D3', secondary: '#38BDF8', dark: '#3B0764',
     style: 'daggers', hair: 'wave-bob', visor: false, halo: 'prism'
   },
   {
-    id: 'zerostar', faction: 'starlight', name: '零式星', title: '电音舞魁',
-    weapon: '霓虹声波电吉他', ultName: '星河绝杀', ultEn: 'SUPERNOVA RESONANCE',
+    id: 'zerostar', faction: 'starlight', name: '周瑜', title: '美周郎',
+    weapon: '焦尾琴', ultName: '赤壁火', ultEn: 'SUPERNOVA RESONANCE',
     baseHp: 1000, baseAtk: 144, primary: '#06B6D4', secondary: '#EC4899', dark: '#083344',
     style: 'guitar', hair: 'cyber-spike', visor: true, halo: 'soundwave'
   },
   {
-    id: 'feiyin', faction: 'starlight', name: '绯音', title: '国潮歌姬',
-    weapon: '浮游霓虹琵琶', ultName: '天籁爆裂', ultEn: 'CYBER PIPA CRESCENDO',
+    id: 'feiyin', faction: 'starlight', name: '蔡文姬', title: '胡笳才女',
+    weapon: '胡笳', ultName: '胡笳十八拍', ultEn: 'CYBER PIPA CRESCENDO',
     baseHp: 990, baseAtk: 145, primary: '#0EA5E9', secondary: '#F472B6', dark: '#0C4A6E',
     style: 'pipa', hair: 'twin-tails', visor: false, halo: 'soundwave'
   },
   {
-    id: 'luban', faction: 'omni', name: '鲁班零', title: '天工巧匠',
-    weapon: '机关浮游星轨仪', ultName: '万象归元', ultEn: 'OMNI MECHANISM SINGULARITY',
+    id: 'luban', faction: 'omni', name: '诸葛亮', title: '卧龙',
+    weapon: '羽扇', ultName: '八阵图', ultEn: 'OMNI MECHANISM SINGULARITY',
     baseHp: 1040, baseAtk: 140, primary: '#10B981', secondary: '#FACC15', dark: '#022C22',
-    style: 'astrolabe', hair: 'goggles', visor: true, halo: 'gear'
+    style: 'fan', hair: 'goggles', visor: true, halo: 'gear'
   },
   {
-    id: 'qihuang', faction: 'omni', name: '岐黄', title: '百草医仙',
-    weapon: '翡翠灵葫 · 银针光轮', ultName: '太初生机', ultEn: 'EMERALD GENESIS PULSE',
+    id: 'qihuang', faction: 'omni', name: '华佗', title: '神医',
+    weapon: '银针灵葫', ultName: '青囊回春', ultEn: 'EMERALD GENESIS PULSE',
     baseHp: 1060, baseAtk: 138, primary: '#059669', secondary: '#6EE7B7', dark: '#064E3B',
     style: 'gourd', hair: 'bun-ribbon', visor: false, halo: 'lotus'
   }
