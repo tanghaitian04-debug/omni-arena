@@ -1,0 +1,5309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>万象擂台 · 百科大乱斗 (Omni Arena)</title>
+  <style>
+:root {
+  --bg-deep: #0B0D17;
+  --bg-panel: rgba(15, 19, 34, 0.88);
+  --bg-card: rgba(20, 25, 45, 0.92);
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --gold: #F59E0B;
+  --gold-bright: #FDE047;
+  --crimson: #EF4444;
+  --violet: #A855F7;
+  --cyan: #06B6D4;
+  --jade: #10B981;
+  --border-glow: rgba(245, 158, 11, 0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+#bg-canvas, #vfx-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+}
+#bg-canvas { z-index: 0; }
+#vfx-canvas { z-index: 40; }
+
+#app {
+  position: relative; z-index: 10;
+  min-height: 100vh; width: 100%;
+  display: flex; flex-direction: column;
+}
+
+/* Skewed Arcade Utilities */
+.skew-box { transform: skewX(-10deg); }
+.unskew { transform: skewX(10deg); }
+
+.clip-slash {
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.clip-card {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+
+/* Top Navigation Bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px;
+  background: linear-gradient(180deg, rgba(11,13,23,0.95), rgba(11,13,23,0.4));
+  border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+  gap: 12px; flex-wrap: wrap;
+}
+.brand-mark {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.brand-seal {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, #DC2626, #991B1B);
+  border: 2px solid #FDE047;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 18px; color: #FEF08A;
+  box-shadow: 0 0 14px rgba(220,38,38,0.65);
+  transform: rotate(-4deg);
+}
+.brand-title {
+  font-size: 18px; font-weight: 900; letter-spacing: 1px;
+  background: linear-gradient(90deg, #FDE047, #F59E0B, #FB7185);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand-sub {
+  font-size: 10px; letter-spacing: 2.5px; color: #94A3B8; font-weight: 700;
+}
+
+.topbar-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+/* Arcade Buttons */
+.btn-arcade {
+  position: relative; border: none; cursor: pointer;
+  padding: 8px 16px; font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+  color: #F8FAFC; background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-arcade:hover {
+  transform: translateY(-2px);
+  background: rgba(51, 65, 85, 0.95);
+  border-color: #F59E0B;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+}
+.btn-arcade:active { transform: translateY(0) scale(0.97); }
+.btn-arcade.primary {
+  background: linear-gradient(135deg, #F59E0B, #DC2626);
+  border: 1px solid #FDE047; color: #FFF;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+}
+.btn-arcade.primary:hover {
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.75);
+}
+.btn-arcade.cyan {
+  background: linear-gradient(135deg, #0891B2, #2563EB);
+  border: 1px solid #67E8F9;
+}
+.btn-arcade.violet {
+  background: linear-gradient(135deg, #9333EA, #DB2777);
+  border: 1px solid #F0ABFC;
+}
+.btn-arcade.jade {
+  background: linear-gradient(135deg, #059669, #0D9488);
+  border: 1px solid #6EE7B7;
+}
+.btn-arcade.danger {
+  background: linear-gradient(135deg, #B91C1C, #7F1D1D);
+  border: 1px solid #FCA5A5;
+}
+.btn-arcade:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* Screens */
+.screen { display: none; flex: 1; flex-direction: column; width: 100%; max-width: 1320px; margin: 0 auto; padding: 14px 20px 24px; }
+.screen.active { display: flex; }
+
+/* ================= TITLE SCREEN ================= */
+.hero-wrap {
+  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px;
+  align-items: center; margin: auto 0; padding: 12px 0;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px; font-size: 12px; font-weight: 800; letter-spacing: 2px;
+  background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.6);
+  color: #FDE047; margin-bottom: 14px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.hero-title {
+  font-size: clamp(36px, 5.2vw, 62px); font-weight: 900; line-height: 1.08;
+  letter-spacing: -0.5px; font-style: italic;
+  text-shadow: 0 6px 28px rgba(245, 158, 11, 0.35), 3px 3px 0 #7C2D12;
+  background: linear-gradient(180deg, #FFFFFF 15%, #FDE047 65%, #F97316 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-en {
+  font-size: 15px; font-weight: 900; letter-spacing: 6px; color: #38BDF8;
+  margin-top: 6px; text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+}
+.hero-desc {
+  margin: 14px 0 22px; font-size: 14px; line-height: 1.65; color: #CBD5E1; max-width: 560px;
+}
+
+.mode-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+}
+.mode-card {
+  position: relative; cursor: pointer; text-align: left;
+  background: linear-gradient(155deg, rgba(22, 28, 50, 0.94), rgba(11, 14, 26, 0.96));
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  padding: 16px 14px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  transition: all 0.18s ease;
+  color: #F8FAFC;
+}
+.mode-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent, #F59E0B);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px color-mix(in srgb, var(--accent, #F59E0B) 40%, transparent);
+}
+.mode-tag {
+  display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 1px;
+  padding: 2px 8px; margin-bottom: 8px;
+  background: color-mix(in srgb, var(--accent, #F59E0B) 22%, transparent);
+  color: var(--accent, #FDE047); border: 1px solid var(--accent, #F59E0B);
+}
+.mode-card h3 { font-size: 16px; font-weight: 900; margin-bottom: 6px; }
+.mode-card p { font-size: 12px; color: #94A3B8; line-height: 1.45; }
+
+.record-strip {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 10px 14px; background: rgba(15, 23, 42, 0.72);
+  border-left: 3px solid #F59E0B; font-size: 12px; color: #CBD5E1;
+}
+.record-pill {
+  padding: 3px 9px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #FDE047; font-weight: 700; border-radius: 3px;
+}
+
+.hero-showcase {
+  position: relative; min-height: 360px;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 55%, rgba(245, 158, 11, 0.14), rgba(168, 85, 247, 0.08) 45%, transparent 72%);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+  overflow: hidden; padding: 16px;
+}
+.showcase-duo {
+  display: flex; align-items: flex-end; justify-content: center; gap: 0; width: 100%;
+}
+.showcase-fighter { width: 48%; max-width: 220px; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.8)); }
+.showcase-vs {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) skewX(-12deg);
+  font-size: 46px; font-weight: 900; font-style: italic;
+  background: linear-gradient(180deg, #FEF08A, #EF4444);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.85));
+  pointer-events: none;
+}
+.showcase-caption {
+  position: absolute; bottom: 10px; left: 14px; right: 14px;
+  display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #E2E8F0;
+}
+
+/* Faction Strip on Home */
+.faction-strip {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px;
+}
+.faction-mini {
+  padding: 10px 10px; background: rgba(15, 20, 38, 0.85);
+  border-top: 3px solid var(--fc); font-size: 11px;
+}
+.faction-mini strong { display: block; font-size: 13px; color: var(--fc); margin-bottom: 3px; }
+.faction-mini span { color: #94A3B8; line-height: 1.35; display: block; }
+
+/* ================= SELECT SCREEN ================= */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.section-title {
+  font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: 1px;
+  color: #FDE047;
+}
+.select-layout {
+  display: grid; grid-template-columns: 1fr 330px; gap: 18px; align-items: start;
+}
+.roster-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+}
+.char-card {
+  position: relative; cursor: pointer;
+  background: linear-gradient(180deg, rgba(22, 28, 52, 0.92), rgba(10, 13, 24, 0.98));
+  border: 2px solid rgba(148, 163, 184, 0.2);
+  padding: 8px 6px 10px; text-align: center;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: all 0.15s ease;
+}
+.char-card:hover { transform: translateY(-3px); border-color: var(--fc); }
+.char-card.selected-p1 {
+  border-color: #FDE047; box-shadow: 0 0 18px rgba(253, 224, 71, 0.55);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.22), rgba(12, 16, 30, 0.96));
+}
+.char-card.selected-p2 {
+  border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.22), rgba(12, 16, 30, 0.96));
+}
+.char-card .badge-p {
+  position: absolute; top: 4px; left: 4px; font-size: 10px; font-weight: 900;
+  padding: 2px 6px; color: #0B0D17; border-radius: 2px;
+}
+.char-card .badge-p1 { background: #FDE047; }
+.char-card .badge-p2 { background: #38BDF8; right: 4px; left: auto; }
+.char-card .char-thumb { height: 104px; display: flex; align-items: center; justify-content: center; }
+.char-card .char-thumb svg { height: 100px; width: auto; }
+.char-card .char-name { font-size: 13px; font-weight: 900; color: #FFF; margin-top: 4px; }
+.char-card .char-title { font-size: 10px; color: var(--fc); font-weight: 700; }
+
+.select-sidebar {
+  background: var(--bg-panel); border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 16px;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+.preview-box {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); margin-bottom: 12px;
+}
+.preview-svg { height: 175px; display: flex; align-items: center; justify-content: center; }
+.preview-svg svg { height: 170px; width: auto; }
+.stat-row { display: flex; justify-content: space-between; font-size: 12px; margin: 5px 0; color: #CBD5E1; }
+.stat-row strong { color: #FDE047; }
+.diff-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 14px; }
+.diff-btn {
+  padding: 7px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+  background: rgba(30, 41, 59, 0.85); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.3);
+}
+.diff-btn.active {
+  background: linear-gradient(135deg, #F59E0B, #DC2626); color: #FFF; border-color: #FDE047;
+}
+
+/* ================= BAN / PICK SCREEN ================= */
+.ban-panel {
+  max-width: 880px; margin: auto; width: 100%;
+  background: var(--bg-panel); border: 1.5px solid rgba(245, 158, 11, 0.45);
+  padding: 24px; text-align: center;
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+}
+.ban-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 20px 0;
+}
+.ban-card {
+  cursor: pointer; padding: 16px 10px;
+  background: rgba(15, 23, 42, 0.9); border: 2px solid var(--fc);
+  transition: all 0.16s ease; position: relative;
+}
+.ban-card:hover:not(.banned) { transform: translateY(-4px); box-shadow: 0 0 20px color-mix(in srgb, var(--fc) 55%, transparent); }
+.ban-card.banned {
+  opacity: 0.42; filter: grayscale(0.8); cursor: not-allowed;
+  border-color: #EF4444;
+}
+.ban-card.banned::after {
+  content: "已禁用 BAN"; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 900; color: #FCA5A5;
+  background: rgba(127, 29, 29, 0.55); transform: rotate(-10deg);
+}
+
+/* ================= ARENA BATTLE SCREEN ================= */
+.arena-shell {
+  display: flex; flex-direction: column; gap: 10px; flex: 1;
+  transition: transform 0.05s linear;
+}
+
+/* Fighting HUD */
+.hud-bar {
+  display: grid; grid-template-columns: 1fr 120px 1fr; gap: 10px; align-items: center;
+}
+.hud-side { display: flex; flex-direction: column; gap: 5px; }
+.hud-side.p2 { align-items: flex-end; }
+.hud-name-row {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  font-size: 13px; font-weight: 900; gap: 6px;
+}
+.hud-side.p2 .hud-name-row { flex-direction: row-reverse; }
+.hud-name { display: flex; align-items: center; gap: 6px; }
+.faction-seal-sm {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; font-size: 12px; font-weight: 900;
+  color: #0B0D17; background: var(--fc, #F59E0B);
+  transform: skewX(-10deg);
+}
+.hp-num { font-family: monospace; font-size: 13px; color: #FDE047; }
+
+/* Skewed Parallelogram HP Bar with Delayed Yellow Trail */
+.hp-track {
+  position: relative; width: 100%; height: 22px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  transform: skewX(-14deg); overflow: hidden;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.hud-side.p2 .hp-track { transform: skewX(14deg); }
+.hp-ghost {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 100%;
+  background: linear-gradient(90deg, #FACC15, #FDE047);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
+}
+.hud-side.p2 .hp-ghost { left: auto; right: 0; }
+.hp-fill {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 100%;
+  background: linear-gradient(90deg, #DC2626, #F97316, #FACC15);
+  transition: width 0.14s ease-out;
+}
+.hud-side.p2 .hp-fill {
+  left: auto; right: 0;
+  background: linear-gradient(270deg, #0284C7, #06B6D4, #67E8F9);
+}
+.hp-shield {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 0%;
+  background: repeating-linear-gradient(45deg, rgba(168,85,247,0.65), rgba(168,85,247,0.65) 6px, rgba(232,121,249,0.9) 6px, rgba(232,121,249,0.9) 12px);
+  transition: width 0.2s ease; pointer-events: none;
+}
+.hud-side.p2 .hp-shield { left: auto; right: 0; }
+
+/* 3-Segment EX Gauge */
+.ex-row {
+  display: flex; align-items: center; gap: 6px; width: 82%;
+}
+.hud-side.p2 .ex-row { flex-direction: row-reverse; }
+.ex-label { font-size: 10px; font-weight: 900; color: #38BDF8; letter-spacing: 1px; white-space: nowrap; }
+.ex-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex: 1; }
+.ex-slot {
+  height: 9px; background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  transform: skewX(-16deg); transition: all 0.2s ease;
+}
+.ex-slot.filled {
+  background: linear-gradient(90deg, #F59E0B, #FDE047);
+  border-color: #FEF08A; box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+}
+.ex-slots.max-ready .ex-slot.filled {
+  animation: exPulse 0.55s infinite alternate;
+  background: linear-gradient(90deg, #F43F5E, #FDE047, #38BDF8);
+}
+@keyframes exPulse {
+  from { box-shadow: 0 0 8px #FDE047; transform: skewX(-16deg) scaleY(1); }
+  to { box-shadow: 0 0 22px #F43F5E, 0 0 14px #FDE047; transform: skewX(-16deg) scaleY(1.25); }
+}
+
+.hud-center {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.timer-diamond {
+  width: 66px; height: 50px;
+  background: linear-gradient(180deg, #1E293B, #0B0D17);
+  border: 2px solid #F59E0B;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 900; color: #FDE047; font-family: monospace;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+}
+.timer-diamond.urgent { border-color: #EF4444; color: #FCA5A5; animation: urgentPulse 0.4s infinite alternate; }
+@keyframes urgentPulse { from { transform: scale(1); } to { transform: scale(1.09); box-shadow: 0 0 22px rgba(239,68,68,0.85); } }
+.round-pill { font-size: 10px; font-weight: 800; color: #94A3B8; margin-top: 3px; letter-spacing: 1px; }
+
+/* Stage */
+.battle-stage {
+  position: relative; height: 250px; width: 100%;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 6% 12px;
+  border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+  background: radial-gradient(ellipse at 50% 95%, rgba(245, 158, 11, 0.14), transparent 68%);
+  overflow: visible;
+}
+.fighter-slot {
+  position: relative; width: 220px; height: 235px;
+  display: flex; align-items: flex-end; justify-content: center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
+}
+.fighter-slot.p2-slot .fighter-art { transform: scaleX(-1); }
+.fighter-art { width: 195px; height: 225px; display: flex; align-items: flex-end; justify-content: center; }
+.fighter-art svg { width: 100%; height: 100%; overflow: visible; }
+
+/* Fighter Combat States */
+.fighter-slot.state-idle .fighter-art svg { animation: idleBreath 2.4s ease-in-out infinite; }
+@keyframes idleBreath {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-6px) scaleY(1.015); }
+}
+
+.fighter-slot.p1-slot.state-attack { transform: translateX(135px) scale(1.12) rotate(5deg); z-index: 25; }
+.fighter-slot.p2-slot.state-attack { transform: translateX(-135px) scale(1.12) rotate(-5deg); z-index: 25; }
+
+.fighter-slot.p1-slot.state-ultimate { transform: translateX(165px) translateY(-18px) scale(1.22); filter: drop-shadow(0 0 28px #FDE047); z-index: 28; }
+.fighter-slot.p2-slot.state-ultimate { transform: translateX(-165px) translateY(-18px) scale(1.22); filter: drop-shadow(0 0 28px #38BDF8); z-index: 28; }
+
+.fighter-slot.p1-slot.state-hit { transform: translateX(-34px) rotate(-11deg); filter: brightness(2.6) saturate(0.2) drop-shadow(0 0 18px #FFF); }
+.fighter-slot.p2-slot.state-hit { transform: translateX(34px) rotate(11deg); filter: brightness(2.6) saturate(0.2) drop-shadow(0 0 18px #FFF); }
+
+.fighter-slot.state-lowhp::before {
+  content: ""; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  width: 150px; height: 185px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.38), rgba(245, 158, 11, 0.16) 55%, transparent 72%);
+  animation: lowHpAura 0.7s infinite alternate; pointer-events: none;
+}
+@keyframes lowHpAura { from { opacity: 0.55; transform: translateX(-50%) scale(0.95); } to { opacity: 1; transform: translateX(-50%) scale(1.12); } }
+
+.fighter-slot.state-victory { transform: translateY(-14px) scale(1.08); filter: drop-shadow(0 0 26px #FDE047); }
+.fighter-slot.p1-slot.state-ko { transform: translateX(-40px) translateY(40px) rotate(-78deg); filter: grayscale(0.85) brightness(0.6); opacity: 0.75; }
+.fighter-slot.p2-slot.state-ko { transform: translateX(40px) translateY(40px) rotate(78deg); filter: grayscale(0.85) brightness(0.6); opacity: 0.75; }
+
+/* Combo & Status Badges */
+.combo-badge {
+  position: absolute; top: 8px; font-style: italic; font-weight: 900;
+  padding: 4px 12px; transform: skewX(-12deg);
+  background: linear-gradient(135deg, #F59E0B, #DC2626);
+  border: 2px solid #FEF08A; color: #FFF;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.7);
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.combo-badge.show { opacity: 1; animation: comboPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes comboPop { from { transform: skewX(-12deg) scale(1.55); } to { transform: skewX(-12deg) scale(1); } }
+.combo-p1 { left: 10px; }
+.combo-p2 { right: 10px; background: linear-gradient(135deg, #06B6D4, #2563EB); border-color: #BAE6FD; }
+
+.status-pills {
+  position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 4px; white-space: nowrap; z-index: 20;
+}
+.st-pill {
+  font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 2px;
+  background: rgba(15, 23, 42, 0.92); border: 1px solid #94A3B8; color: #E2E8F0;
+}
+.st-pill.stun { background: #7F1D1D; border-color: #FCA5A5; color: #FEF2F2; }
+.st-pill.shield { background: #581C87; border-color: #E879F9; color: #FAF5FF; }
+.st-pill.rage { background: #991B1B; border-color: #FDE047; color: #FEF08A; }
+
+/* Floating Damage Numbers */
+.float-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 35; }
+.float-dmg {
+  position: absolute; font-weight: 900; font-style: italic;
+  text-shadow: 0 3px 10px rgba(0,0,0,0.95), 2px 2px 0 #000;
+  animation: floatUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  white-space: nowrap;
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  18% { opacity: 1; transform: translate(-50%, -18px) scale(1.3); }
+  100% { opacity: 0; transform: translate(-50%, -86px) scale(0.95); }
+}
+
+/* Question Deck */
+.question-deck {
+  background: var(--bg-panel);
+  border: 1.5px solid rgba(245, 158, 11, 0.4);
+  padding: 14px 18px 16px;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+.q-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+.q-cat-tag {
+  font-size: 11px; font-weight: 900; padding: 3px 10px;
+  background: color-mix(in srgb, var(--fc, #F59E0B) 22%, transparent);
+  color: var(--fc, #FDE047); border: 1px solid var(--fc, #F59E0B);
+  transform: skewX(-10deg);
+}
+.q-diff { font-size: 12px; color: #FDE047; letter-spacing: 2px; }
+.q-text {
+  font-size: clamp(16px, 2.2vw, 21px); font-weight: 800; line-height: 1.45;
+  color: #F8FAFC; margin-bottom: 12px;
+}
+.q-img-wrap { margin-bottom: 10px; text-align: center; }
+.q-img-wrap img { max-height: 120px; max-width: 100%; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); }
+
+/* PvE Options Grid */
+.opts-pve { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+/* 2P Split Options Grid */
+.opts-2p-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.opts-2p-col {
+  background: rgba(11, 15, 28, 0.72); padding: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.opts-2p-col.p1-col { border-top: 3px solid #FDE047; }
+.opts-2p-col.p2-col { border-top: 3px solid #38BDF8; }
+.opts-2p-head {
+  display: flex; justify-content: space-between; font-size: 11px; font-weight: 900;
+  margin-bottom: 8px; color: #CBD5E1;
+}
+.opts-2p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+.opt-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 11px 12px; cursor: pointer;
+  background: rgba(24, 33, 56, 0.92); color: #F1F5F9;
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  font-size: 14px; font-weight: 700; line-height: 1.3;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: all 0.12s ease;
+}
+.opt-btn:hover:not(:disabled) {
+  background: rgba(45, 58, 92, 0.98); border-color: #FDE047; transform: translateX(3px);
+}
+.opt-btn:disabled { cursor: not-allowed; opacity: 0.65; }
+.opt-btn.correct { background: rgba(16, 185, 129, 0.32); border-color: #34D399; color: #ECFDF5; box-shadow: 0 0 16px rgba(16,185,129,0.5); }
+.opt-btn.wrong { background: rgba(239, 68, 68, 0.32); border-color: #F87171; color: #FEF2F2; }
+.keycap {
+  flex-shrink: 0; width: 24px; height: 24px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900; font-family: monospace;
+  background: rgba(15, 23, 42, 0.95); border: 1px solid #F59E0B; color: #FDE047;
+}
+.p2-col .keycap { border-color: #38BDF8; color: #7DD3FC; }
+
+.feedback-banner {
+  margin-top: 10px; padding: 8px 12px; font-size: 12px; line-height: 1.5;
+  background: rgba(15, 23, 42, 0.9); border-left: 3px solid #F59E0B; color: #E2E8F0;
+  display: none;
+}
+.feedback-banner.show { display: block; }
+
+/* ================= ULTIMATE CUT-IN OVERLAY ================= */
+#ult-overlay {
+  position: fixed; inset: 0; z-index: 80;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(5, 7, 15, 0.86); pointer-events: none; overflow: hidden;
+}
+#ult-overlay.active { display: flex; }
+.ult-band {
+  position: relative; width: 115%; height: 240px;
+  transform: rotate(-6deg);
+  display: flex; align-items: center; justify-content: center; gap: 28px;
+  border-top: 4px solid #FDE047; border-bottom: 4px solid #FDE047;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 18px, transparent 18px 42px),
+              linear-gradient(90deg, #0B0D17, var(--ult-color, #DC2626), #0B0D17);
+  box-shadow: 0 0 60px var(--ult-color, #EF4444);
+  animation: ultSlide 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes ultSlide {
+  0% { transform: rotate(-6deg) translateX(-100%) scaleY(0.4); opacity: 0; }
+  18% { transform: rotate(-6deg) translateX(0%) scaleY(1.06); opacity: 1; }
+  82% { transform: rotate(-6deg) translateX(0%) scaleY(1); opacity: 1; }
+  100% { transform: rotate(-6deg) translateX(100%) scaleY(0.5); opacity: 0; }
+}
+.ult-portrait { height: 220px; filter: drop-shadow(0 0 22px #FDE047); }
+.ult-portrait svg { height: 220px; width: auto; }
+.ult-text-wrap { text-align: left; }
+.ult-sub { font-size: 13px; font-weight: 900; letter-spacing: 4px; color: #FEF08A; }
+.ult-name {
+  font-size: clamp(38px, 6vw, 66px); font-weight: 900; font-style: italic;
+  color: #FFF; text-shadow: 4px 4px 0 #000, 0 0 28px #FDE047;
+  letter-spacing: 4px;
+}
+
+/* ================= RESULT & REVIEW SCREEN ================= */
+.result-card {
+  max-width: 960px; margin: 0 auto; width: 100%;
+  background: var(--bg-panel); border: 1.5px solid rgba(245, 158, 11, 0.45);
+  padding: 22px;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.result-banner {
+  text-align: center; padding-bottom: 16px; border-bottom: 1px solid rgba(148,163,184,0.2);
+}
+.result-banner h2 {
+  font-size: clamp(32px, 5vw, 48px); font-weight: 900; font-style: italic;
+  background: linear-gradient(180deg, #FEF08A, #F59E0B, #EF4444);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stats-compare {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0;
+}
+.stat-box {
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.2);
+  padding: 12px; text-align: center;
+}
+.stat-box .lbl { font-size: 11px; color: #94A3B8; margin-bottom: 4px; }
+.stat-box .val { font-size: 20px; font-weight: 900; color: #FDE047; }
+
+.review-list {
+  max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  margin-top: 10px; padding-right: 4px;
+}
+.review-item {
+  background: rgba(11, 15, 28, 0.88); border-left: 3px solid #EF4444;
+  padding: 10px 12px; font-size: 13px;
+}
+.review-item.ok-item { border-left-color: #10B981; }
+.review-item .rq { font-weight: 800; color: #F8FAFC; margin-bottom: 4px; }
+.review-item .rans { font-size: 12px; color: #34D399; margin-bottom: 3px; }
+.review-item .rexp { font-size: 12px; color: #94A3B8; line-height: 1.45; }
+
+/* ================= MODAL (QUESTION BANK MANAGER) ================= */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(4, 6, 14, 0.84); backdrop-filter: blur(5px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  width: 100%; max-width: 920px; max-height: 90vh; overflow-y: auto;
+  background: #0F1426; border: 1.5px solid #F59E0B;
+  padding: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.2); margin-bottom: 14px;
+}
+.modal-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 6px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+  background: rgba(30,41,59,0.85); color: #CBD5E1; border: 1px solid rgba(148,163,184,0.3);
+}
+.tab-btn.active { background: #F59E0B; color: #0B0D17; border-color: #FDE047; }
+
+.cat-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.cat-toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; cursor: pointer;
+  background: rgba(20, 27, 48, 0.9); border: 1px solid rgba(148,163,184,0.3); font-size: 12px; font-weight: 700;
+}
+.cat-toggle input { accent-color: #F59E0B; }
+
+.input-dark, .select-dark, .textarea-dark {
+  width: 100%; padding: 8px 10px; font-size: 13px; color: #F8FAFC;
+  background: #0B0D17; border: 1px solid rgba(148,163,184,0.35); border-radius: 3px;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.q-list-box { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.q-row {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  padding: 8px 10px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.16);
+  font-size: 12px;
+}
+
+/* Toast Notification */
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+  z-index: 120; padding: 10px 20px; font-size: 13px; font-weight: 800;
+  background: rgba(15, 23, 42, 0.96); border: 1.5px solid #FDE047; color: #FEF08A;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.7); transition: transform 0.22s ease; pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Responsive */
+@media (max-width: 980px) {
+  .hero-wrap { grid-template-columns: 1fr; }
+  .hero-showcase { min-height: 260px; }
+  .select-layout { grid-template-columns: 1fr; }
+  .roster-grid { grid-template-columns: repeat(2, 1fr); }
+  .faction-strip, .ban-grid { grid-template-columns: repeat(2, 1fr); }
+  .mode-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .hud-bar { grid-template-columns: 1fr 78px 1fr; gap: 6px; }
+  .battle-stage { height: 195px; padding: 0 2% 8px; }
+  .fighter-slot { width: 145px; height: 180px; }
+  .fighter-art { width: 135px; height: 170px; }
+  .opts-pve, .opts-2p-wrap, .stats-compare, .form-grid { grid-template-columns: 1fr; }
+  .opts-2p-grid { grid-template-columns: 1fr 1fr; }
+  .fighter-slot.p1-slot.state-attack { transform: translateX(65px) scale(1.06); }
+  .fighter-slot.p2-slot.state-attack { transform: translateX(-65px) scale(1.06); }
+}
+
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="vfx-canvas"></canvas>
+
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-mark" id="brand-home">
+        <div class="brand-seal">象</div>
+        <div>
+          <div class="brand-title">万象擂台 · 百科大乱斗</div>
+          <div class="brand-sub">OMNI ARENA // NEO-GUOCHAO FIGHTING TRIVIA</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-arcade" id="btn-open-bank">📚 题库管理 (150+)</button>
+        <button class="btn-arcade" id="btn-mute">🔊 音效开</button>
+      </div>
+    </header>
+
+    <!-- ================= SCREEN 1: TITLE HUB ================= -->
+    <main class="screen active" id="screen-title">
+      <div class="hero-wrap">
+        <div>
+          <div class="hero-badge">⚡ 新国潮街机格斗 × 赛博霓虹水墨 × 百科抢答 PK</div>
+          <h1 class="hero-title">万象擂台<br/>百科大乱斗</h1>
+          <div class="hero-en">OMNI ARENA // ARCADE EDITION</div>
+          <p class="hero-desc">
+            五大知识阵营、十位国潮赛博武者、150+ 精选百科题库。答对即刻瞬身斩击、3 连击触发全屏必杀技特写、答错破防硬直！支持单人 5 关车轮闯关与双人同屏抢答对决。
+          </p>
+
+          <div class="mode-grid">
+            <button class="mode-card" id="mode-gauntlet" style="--accent:#F59E0B">
+              <span class="mode-tag">PvE · 5关车轮赛</span>
+              <h3>单人擂台闯关</h3>
+              <p>青铜 / 宗师 / 战神三档 AI，连战五大阵营擂主，战绩自动存档。</p>
+            </button>
+            <button class="mode-card" id="mode-quick" style="--accent:#A855F7">
+              <span class="mode-tag">PvE · 自由切磋</span>
+              <h3>人机快速对战</h3>
+              <p>自选己方武者与 AI 对手，自由演练各阵营专属被动与大招连击。</p>
+            </button>
+            <button class="mode-card" id="mode-2p" style="--accent:#06B6D4">
+              <span class="mode-tag">LOCAL 2P · 同屏抢答</span>
+              <h3>双人同屏 PK</h3>
+              <p>P1 (A/S/D/F) VS P2 (J/K/L/;) 或直接触屏，抢答出拳、答错破防补刀！</p>
+            </button>
+          </div>
+
+          <div class="record-strip" id="record-strip"></div>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="showcase-duo">
+            <div class="showcase-fighter" id="showcase-p1"></div>
+            <div class="showcase-fighter" style="transform:scaleX(-1)" id="showcase-p2"></div>
+          </div>
+          <div class="showcase-vs">VS</div>
+          <div class="showcase-caption">
+            <span style="color:#FDE047">青莲剑仙 · 李墨白</span>
+            <span style="color:#FB7185">玄甲霸王 · 项天穹</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="faction-strip">
+        <div class="faction-mini" style="--fc:#F59E0B">
+          <strong>诗 · 诗词阁（暴击流）</strong>
+          <span>连击伤害额外 +20%，飞花破晓一剑封喉。</span>
+        </div>
+        <div class="faction-mini" style="--fc:#EF4444">
+          <strong>史 · 历史殿（坦克流）</strong>
+          <span>基础血量 +15%，答错反伤减半稳如泰山。</span>
+        </div>
+        <div class="faction-mini" style="--fc:#A855F7">
+          <strong>影 · 影视坊（速度流）</strong>
+          <span>每次答对附带影幕护盾并抢占出招先机。</span>
+        </div>
+        <div class="faction-mini" style="--fc:#06B6D4">
+          <strong>星 · 星光社（爆发流）</strong>
+          <span>2 连击即触发额外 EX 蓄能，极速开大。</span>
+        </div>
+        <div class="faction-mini" style="--fc:#10B981">
+          <strong>象 · 万象楼（续航流）</strong>
+          <span>每累计答对 3 题回复 10% 最大生命值。</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= SCREEN 2: CHARACTER SELECT ================= -->
+    <section class="screen" id="screen-select">
+      <div class="section-header">
+        <div>
+          <div class="section-title" id="select-mode-title">选择出战武者</div>
+          <div style="font-size:12px;color:#94A3B8;margin-top:3px" id="select-slot-hint"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div id="slot-switch-wrap" style="display:flex;gap:6px">
+            <button class="btn-arcade primary" id="btn-slot-p1">选择 P1</button>
+            <button class="btn-arcade" id="btn-slot-p2">选择 P2</button>
+          </div>
+          <button class="btn-arcade" id="btn-back-title">← 返回大厅</button>
+        </div>
+      </div>
+
+      <div class="select-layout">
+        <div class="roster-grid" id="roster-grid"></div>
+
+        <aside class="select-sidebar">
+          <div class="preview-box">
+            <div class="preview-svg" id="preview-svg"></div>
+            <div style="font-size:18px;font-weight:900;color:#FFF" id="preview-name"></div>
+            <div style="font-size:12px;margin-top:3px" id="preview-faction"></div>
+          </div>
+
+          <div id="preview-stats"></div>
+
+          <div id="diff-wrap" style="margin-top:12px">
+            <div style="font-size:12px;font-weight:800;color:#94A3B8">AI 对手难度：</div>
+            <div class="diff-group">
+              <button class="diff-btn" data-diff="bronze">青铜</button>
+              <button class="diff-btn active" data-diff="master">宗师</button>
+              <button class="diff-btn" data-diff="wargod">战神</button>
+            </div>
+          </div>
+
+          <button class="btn-arcade primary" id="btn-to-ban" style="width:100%;justify-content:center;padding:12px;font-size:15px;margin-top:8px">
+            锁定出战 · 进入赛前禁选 →
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 3: BAN / PICK ================= -->
+    <section class="screen" id="screen-ban">
+      <div class="ban-panel">
+        <div class="hero-badge">⚔️ 赛前 BAN / PICK · 禁选机制</div>
+        <h2 style="font-size:26px;font-weight:900;color:#FDE047;margin-bottom:8px">禁用你不擅长的知识品类</h2>
+        <p style="font-size:13px;color:#CBD5E1" id="ban-turn-hint"></p>
+
+        <div class="ban-grid" id="ban-grid"></div>
+
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+          <button class="btn-arcade" id="btn-back-select">← 重新选角</button>
+          <button class="btn-arcade primary" id="btn-skip-ban">⚡ 一键跳过 · 全品类大乱斗</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 4: ARENA BATTLE ================= -->
+    <section class="screen" id="screen-battle">
+      <div class="arena-shell" id="arena-shell">
+        <!-- Arcade Fighting HUD -->
+        <div class="hud-bar">
+          <div class="hud-side p1">
+            <div class="hud-name-row">
+              <div class="hud-name" id="hud-p1-name"></div>
+              <div class="hp-num" id="hp-num-1">1000 / 1000</div>
+            </div>
+            <div class="hp-track">
+              <div class="hp-ghost" id="hp-ghost-1"></div>
+              <div class="hp-fill" id="hp-fill-1"></div>
+              <div class="hp-shield" id="hp-shield-1"></div>
+            </div>
+            <div class="ex-row">
+              <span class="ex-label">EX 必杀</span>
+              <div class="ex-slots" id="ex-slots-1">
+                <div class="ex-slot"></div><div class="ex-slot"></div><div class="ex-slot"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="timer-diamond" id="timer-diamond">15</div>
+            <div class="round-pill" id="round-pill">ROUND 1</div>
+          </div>
+
+          <div class="hud-side p2">
+            <div class="hud-name-row">
+              <div class="hud-name" id="hud-p2-name"></div>
+              <div class="hp-num" id="hp-num-2">1000 / 1000</div>
+            </div>
+            <div class="hp-track">
+              <div class="hp-ghost" id="hp-ghost-2"></div>
+              <div class="hp-fill" id="hp-fill-2"></div>
+              <div class="hp-shield" id="hp-shield-2"></div>
+            </div>
+            <div class="ex-row">
+              <span class="ex-label">EX 必杀</span>
+              <div class="ex-slots" id="ex-slots-2">
+                <div class="ex-slot"></div><div class="ex-slot"></div><div class="ex-slot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fighting Stage -->
+        <div class="battle-stage">
+          <div class="combo-badge combo-p1" id="combo-1"></div>
+          <div class="combo-badge combo-p2" id="combo-2"></div>
+          <div class="float-layer" id="float-layer"></div>
+
+          <div class="fighter-slot p1-slot state-idle" id="stage-p1">
+            <div class="fighter-art" id="stage-p1-art"></div>
+            <div class="status-pills" id="status-1"></div>
+          </div>
+
+          <div class="fighter-slot p2-slot state-idle" id="stage-p2">
+            <div class="fighter-art" id="stage-p2-art"></div>
+            <div class="status-pills" id="status-2"></div>
+          </div>
+        </div>
+
+        <!-- Question & Answer Deck -->
+        <div class="question-deck">
+          <div class="q-meta">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="q-cat-tag" id="q-cat-tag">诗词阁</span>
+              <span class="q-diff" id="q-diff">难度 ★☆☆</span>
+            </div>
+            <button class="btn-arcade" id="btn-quit-battle" style="padding:4px 10px;font-size:11px">退出对局</button>
+          </div>
+          <div class="q-img-wrap" id="q-img-wrap" style="display:none"></div>
+          <div class="q-text" id="q-text">题库加载中……</div>
+          <div id="options-container"></div>
+          <div class="feedback-banner" id="feedback-banner"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 5: RESULT & REVIEW ================= -->
+    <section class="screen" id="screen-result">
+      <div class="result-card">
+        <div class="result-banner">
+          <h2 id="result-title">VICTORY</h2>
+          <p style="font-size:13px;color:#CBD5E1;margin-top:4px" id="result-sub"></p>
+        </div>
+
+        <div class="stats-compare" id="result-stats"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px">
+          <strong style="color:#FDE047;font-size:15px">📖 本局错题与知识点复盘</strong>
+          <div style="display:flex;gap:6px">
+            <button class="btn-arcade" id="btn-review-wrong" style="padding:5px 12px;font-size:12px">仅看错题</button>
+            <button class="btn-arcade" id="btn-review-all" style="padding:5px 12px;font-size:12px">查看全部回合</button>
+          </div>
+        </div>
+        <div class="review-list" id="review-list"></div>
+
+        <div style="display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap">
+          <button class="btn-arcade primary" id="btn-next-stage" style="display:none">挑战下一关 →</button>
+          <button class="btn-arcade cyan" id="btn-rematch">🔄 再战一局</button>
+          <button class="btn-arcade" id="btn-result-home">🏠 返回大厅</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Ultimate Cut-in Overlay -->
+  <div id="ult-overlay">
+    <div class="ult-band" id="ult-band">
+      <div class="ult-portrait" id="ult-portrait"></div>
+      <div class="ult-text-wrap">
+        <div class="ult-sub" id="ult-sub">ULTIMATE ART</div>
+        <div class="ult-name" id="ult-name">「飞花破晓」</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question Bank Manager Modal -->
+  <div class="modal-backdrop" id="bank-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:18px;color:#FDE047">📚 万象题库管理中心</strong>
+          <div style="font-size:12px;color:#94A3B8">支持分类开关、搜索、手动加题、JSON 一键导入导出（持久化保存在本地浏览器）</div>
+        </div>
+        <button class="btn-arcade danger" id="btn-close-bank">✕ 关闭</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn bank-tab-btn active" data-tab="browse">题库浏览与开关</button>
+        <button class="tab-btn bank-tab-btn" data-tab="add">手动新增题目</button>
+        <button class="tab-btn bank-tab-btn" data-tab="io">JSON 导入 / 导出</button>
+      </div>
+
+      <!-- Tab 1: Browse -->
+      <div class="bank-pane" id="bank-pane-browse">
+        <div style="font-size:12px;color:#CBD5E1;margin-bottom:6px">启用/关闭出题品类：</div>
+        <div class="cat-toggles" id="bank-cat-toggles"></div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <input class="input-dark" id="bank-search" placeholder="搜索题干或解析关键词..." style="flex:1;min-width:180px" />
+          <select class="select-dark" id="bank-cat-filter" style="width:140px">
+            <option value="all">全部品类</option>
+            <option value="poetry">诗词阁</option>
+            <option value="history">历史殿</option>
+            <option value="cinema">影视坊</option>
+            <option value="starlight">星光社</option>
+            <option value="omni">万象楼</option>
+          </select>
+          <button class="btn-arcade" id="btn-reset-bank">恢复内置150题</button>
+        </div>
+        <div style="font-size:12px;color:#94A3B8" id="bank-count-label"></div>
+        <div class="q-list-box" id="bank-q-list"></div>
+      </div>
+
+      <!-- Tab 2: Add -->
+      <div class="bank-pane" id="bank-pane-add" style="display:none">
+        <form id="add-q-form" style="display:flex;flex-direction:column;gap:10px">
+          <div class="form-grid">
+            <div>
+              <label style="font-size:12px;color:#94A3B8">所属阵营品类</label>
+              <select class="select-dark" id="add-cat">
+                <option value="poetry">诗词阁（古诗词）</option>
+                <option value="history">历史殿（中外历史）</option>
+                <option value="cinema">影视坊（电影/剧集）</option>
+                <option value="starlight">星光社（明星/音乐/综艺）</option>
+                <option value="omni">万象楼（生活常识/百科）</option>
+              </select>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label style="font-size:12px;color:#94A3B8">难度等级</label>
+                <select class="select-dark" id="add-diff">
+                  <option value="1">1 级（简单）</option>
+                  <option value="2">2 级（中等）</option>
+                  <option value="3">3 级（硬核）</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:12px;color:#94A3B8">题目类型</label>
+                <select class="select-dark" id="add-type">
+                  <option value="text">纯文本 (text)</option>
+                  <option value="image">图文题 (image)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <input class="input-dark" id="add-img-url" placeholder="可选：图文题配图 URL（仅当选择 image 类型时生效）" />
+          <input class="input-dark" id="add-question" placeholder="输入题目内容（必填）" required />
+          <div class="form-grid">
+            <input class="input-dark" id="add-opt-0" placeholder="选项 A（必填）" required />
+            <input class="input-dark" id="add-opt-1" placeholder="选项 B（必填）" required />
+            <input class="input-dark" id="add-opt-2" placeholder="选项 C（必填）" required />
+            <input class="input-dark" id="add-opt-3" placeholder="选项 D（必填）" required />
+          </div>
+          <div class="form-grid">
+            <div>
+              <label style="font-size:12px;color:#94A3B8">正确答案</label>
+              <select class="select-dark" id="add-ans">
+                <option value="0">选项 A</option>
+                <option value="1">选项 B</option>
+                <option value="2">选项 C</option>
+                <option value="3">选项 D</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;color:#94A3B8">知识点解析</label>
+              <input class="input-dark" id="add-exp" placeholder="简短精彩的知识点解析" />
+            </div>
+          </div>
+          <button type="submit" class="btn-arcade primary" style="justify-content:center;padding:10px">＋ 保存并加入题库</button>
+        </form>
+      </div>
+
+      <!-- Tab 3: JSON IO -->
+      <div class="bank-pane" id="bank-pane-io" style="display:none">
+        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <button class="btn-arcade jade" id="btn-export-json">⬇ 一键导出当前题库 (.json)</button>
+          <label class="btn-arcade cyan" style="cursor:pointer">
+            ⬆ 选择本地 JSON 文件
+            <input type="file" id="import-file-input" accept=".json,application/json" style="display:none" />
+          </label>
+        </div>
+        <textarea class="textarea-dark" id="import-json-text" rows="8" placeholder='粘贴标准 JSON 题库数组，例如：[{"category":"omni","difficulty":1,"type":"text","question":"...","options":["A","B","C","D"],"answer":0,"explanation":"..."}]'></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn-arcade primary" id="btn-import-merge">合并导入题库</button>
+          <button class="btn-arcade danger" id="btn-import-replace">覆盖替换当前题库</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+const BUILTIN_QUESTIONS = [
+  {
+    "id": "p01",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“床前明月光，疑是地上霜”的下一句是？",
+    "options": [
+      "举头望明月，低头思故乡",
+      "春风又绿江南岸，明月何时照我还",
+      "海上生明月，天涯共此时",
+      "明月松间照，清泉石上流"
+    ],
+    "answer": 0,
+    "explanation": "出自唐代李白《静夜思》，全诗四句语言质朴，是千古思乡名篇。"
+  },
+  {
+    "id": "p02",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“会当凌绝顶，一览众山小”描写的是哪座名山？",
+    "options": [
+      "华山",
+      "泰山",
+      "黄山",
+      "庐山"
+    ],
+    "answer": 1,
+    "explanation": "出自唐代杜甫《望岳》，描写东岳泰山雄伟磅礴的气势。"
+  },
+  {
+    "id": "p03",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“但愿人长久，千里共婵娟”中的“婵娟”指的是？",
+    "options": [
+      "美女",
+      "明月",
+      "清风",
+      "鸿雁"
+    ],
+    "answer": 1,
+    "explanation": "出自北宋苏轼《水调歌头·明月几时有》，“婵娟”此处指美好的月色与明月。"
+  },
+  {
+    "id": "p04",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "被称为“诗圣”的唐代诗人是？",
+    "options": [
+      "李白",
+      "王维",
+      "杜甫",
+      "白居易"
+    ],
+    "answer": 2,
+    "explanation": "杜甫因诗作深切反映安史之乱前后的社会现实、忧国忧民，被尊为“诗圣”。"
+  },
+  {
+    "id": "p05",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“大漠孤烟直，长河落日圆”出自哪位诗人的作品？",
+    "options": [
+      "岑参",
+      "高适",
+      "王昌龄",
+      "王维"
+    ],
+    "answer": 3,
+    "explanation": "出自唐代王维《使至塞上》，被王国维誉为“千古壮观”的边塞名句。"
+  },
+  {
+    "id": "p06",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“先天下之忧而忧，后天下之乐而乐”出自？",
+    "options": [
+      "《醉翁亭记》",
+      "《岳阳楼记》",
+      "《滕王阁序》",
+      "《师说》"
+    ],
+    "answer": 1,
+    "explanation": "出自北宋范仲淹《岳阳楼记》，体现了士大夫以天下为己任的家国情怀。"
+  },
+  {
+    "id": "p07",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“停车坐爱枫林晚”中的“坐”字是什么意思？",
+    "options": [
+      "坐下",
+      "因为",
+      "乘坐",
+      "静坐"
+    ],
+    "answer": 1,
+    "explanation": "出自杜牧《山行》，“坐”在古汉语中作“因为”解，意为因为喜爱傍晚的枫林而停下车。"
+  },
+  {
+    "id": "p08",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“落霞与孤鹜齐飞，秋水共长天一色”的作者是？",
+    "options": [
+      "王勃",
+      "骆宾王",
+      "卢照邻",
+      "杨炯"
+    ],
+    "answer": 0,
+    "explanation": "出自“初唐四杰”之首王勃的《滕王阁序》，写尽江天秋色之美。"
+  },
+  {
+    "id": "p09",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“人生自古谁无死，留取丹心照汗青”中“汗青”指代什么？",
+    "options": [
+      "青天",
+      "史册",
+      "疆场",
+      "松柏"
+    ],
+    "answer": 1,
+    "explanation": "出自南宋文天祥《过零丁洋》。古代用火烤竹简去水（杀青）以便书写，故称史书为“汗青”。"
+  },
+  {
+    "id": "p10",
+    "category": "poetry",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“春蚕到死丝方尽，蜡炬成灰泪始干”出自哪位唐代诗人？",
+    "options": [
+      "杜牧",
+      "李商隐",
+      "元稹",
+      "温庭筠"
+    ],
+    "answer": 1,
+    "explanation": "出自李商隐《无题》，以“丝”谐音“思”，比喻至死不渝的深情与奉献。"
+  },
+  {
+    "id": "p11",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“醉里挑灯看剑，梦回吹角连营”的词牌名是？",
+    "options": [
+      "水调歌头",
+      "念奴娇",
+      "破阵子",
+      "满江红"
+    ],
+    "answer": 2,
+    "explanation": "出自南宋辛弃疾《破阵子·为陈同甫赋壮词以寄之》，抒发壮志难酬的豪情。"
+  },
+  {
+    "id": "p12",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“采菊东篱下，悠然见南山”出自陶渊明的哪组诗？",
+    "options": [
+      "《归园田居》",
+      "《饮酒》",
+      "《桃花源诗》",
+      "《咏荆轲》"
+    ],
+    "answer": 1,
+    "explanation": "出自东晋陶渊明《饮酒·其五》，展现隐居田园后的超然心境。"
+  },
+  {
+    "id": "p13",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“商女不知亡国恨，隔江犹唱后庭花”中的“后庭花”指哪位皇帝所作的曲子？",
+    "options": [
+      "隋炀帝杨广",
+      "陈后主陈叔宝",
+      "南唐后主李煜",
+      "唐玄宗李隆基"
+    ],
+    "answer": 1,
+    "explanation": "《玉树后庭花》为南朝陈后主陈叔宝所作，后世常将其视为亡国之音。"
+  },
+  {
+    "id": "p14",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“姑苏城外寒山寺，夜半钟声到客船”中的“姑苏”是今天哪座城市？",
+    "options": [
+      "杭州",
+      "扬州",
+      "苏州",
+      "南京"
+    ],
+    "answer": 2,
+    "explanation": "出自唐代张继《枫桥夜泊》，姑苏是苏州的古称。"
+  },
+  {
+    "id": "p15",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "以下哪句诗不是李白所写？",
+    "options": [
+      "天生我材必有用，千金散尽还复来",
+      "仰天大笑出门去，我辈岂是蓬蒿人",
+      "安得广厦千万间，大庇天下寒士俱欢颜",
+      "长风破浪会有时，直挂云帆济沧海"
+    ],
+    "answer": 2,
+    "explanation": "“安得广厦千万间”出自杜甫《茅屋为秋风所破歌》，其余三句皆为李白名句。"
+  },
+  {
+    "id": "p16",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“知否，知否？应是绿肥红瘦”出自李清照哪首词？",
+    "options": [
+      "《声声慢》",
+      "《如梦令》",
+      "《一剪梅》",
+      "《醉花阴》"
+    ],
+    "answer": 1,
+    "explanation": "出自宋代李清照《如梦令·昨夜雨疏风骤》，“绿肥红瘦”形容雨后叶茂花残。"
+  },
+  {
+    "id": "p17",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“春风得意马蹄疾，一日看尽长安花”描写的是什么人生喜事？",
+    "options": [
+      "洞房花烛",
+      "金榜题名",
+      "升官发财",
+      "凯旋归来"
+    ],
+    "answer": 1,
+    "explanation": "出自唐代孟郊《登科后》，写其四十六岁考中进士后的无比欣喜。"
+  },
+  {
+    "id": "p18",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“山重水复疑无路，柳暗花明又一村”的作者是？",
+    "options": [
+      "陆游",
+      "杨万里",
+      "范成大",
+      "苏轼"
+    ],
+    "answer": 0,
+    "explanation": "出自南宋陆游《游山西村》，常用来比喻在困境中忽然看到希望。"
+  },
+  {
+    "id": "p19",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“黑云压城城欲摧，甲光向日金鳞开”出自哪位有“诗鬼”之称的诗人？",
+    "options": [
+      "李贺",
+      "贾岛",
+      "孟郊",
+      "韦庄"
+    ],
+    "answer": 0,
+    "explanation": "出自唐代李贺《雁门太守行》，以浓烈色彩勾勒激战前夕的肃杀氛围。"
+  },
+  {
+    "id": "p20",
+    "category": "poetry",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“同是天涯沦落人，相逢何必曾相识”出自白居易哪首长诗？",
+    "options": [
+      "《长恨歌》",
+      "《琵琶行》",
+      "《卖炭翁》",
+      "《钱塘湖春行》"
+    ],
+    "answer": 1,
+    "explanation": "出自唐代白居易《琵琶行》，写诗人贬谪江州时听琵琶女演奏产生的强烈共鸣。"
+  },
+  {
+    "id": "p21",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“孤篇盖全唐”评价的是哪一首唐诗？",
+    "options": [
+      "李白《将进酒》",
+      "张若虚《春江花月夜》",
+      "白居易《长恨歌》",
+      "崔颢《黄鹤楼》"
+    ],
+    "answer": 1,
+    "explanation": "闻一多赞誉初唐张若虚的《春江花月夜》为“诗中的诗，顶峰上的顶峰”，素有“孤篇盖全唐”之誉。"
+  },
+  {
+    "id": "p22",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“人生若只如初见，何事秋风悲画扇”的作者是清代哪位词人？",
+    "options": [
+      "龚自珍",
+      "纳兰性德",
+      "顾贞观",
+      "朱彝尊"
+    ],
+    "answer": 1,
+    "explanation": "出自清代纳兰性德《木兰花·拟古决绝词柬友》，化用班婕妤秋扇见捐典故。"
+  },
+  {
+    "id": "p23",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“二十四桥明月夜，玉人何处教吹箫”中的“二十四桥”位于？",
+    "options": [
+      "扬州",
+      "绍兴",
+      "镇江",
+      "嘉兴"
+    ],
+    "answer": 0,
+    "explanation": "出自唐代杜牧《寄扬州韩绰判官》，二十四桥是江苏扬州瘦西湖著名胜景。"
+  },
+  {
+    "id": "p24",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“沧海月明珠有泪，蓝田日暖玉生烟”出自李商隐哪首诗？",
+    "options": [
+      "《锦瑟》",
+      "《夜雨寄北》",
+      "《嫦娥》",
+      "《马嵬》"
+    ],
+    "answer": 0,
+    "explanation": "出自李商隐《锦瑟》，全诗意象朦胧瑰丽，被视为唐代七律巅峰之一。"
+  },
+  {
+    "id": "p25",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“桃李春风一杯酒，江湖夜雨十年灯”的作者是？",
+    "options": [
+      "黄庭坚",
+      "秦观",
+      "晏几道",
+      "贺铸"
+    ],
+    "answer": 0,
+    "explanation": "出自北宋黄庭坚《寄黄几复》，以强烈时空对比写尽十年离别之思。"
+  },
+  {
+    "id": "p26",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“物是人非事事休，欲语泪先流”出自哪首词？",
+    "options": [
+      "《武陵春·春晚》",
+      "《声声慢》",
+      "《虞美人》",
+      "《永遇乐》"
+    ],
+    "answer": 0,
+    "explanation": "出自李清照南渡后所作《武陵春·春晚》，抒发国破家亡的深沉哀痛。"
+  },
+  {
+    "id": "p27",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“衣带渐宽终不悔，为伊消得人憔悴”的作者是北宋哪位词人？",
+    "options": [
+      "柳永",
+      "晏殊",
+      "欧阳修",
+      "周邦彦"
+    ],
+    "answer": 0,
+    "explanation": "出自北宋柳永《蝶恋花》，被王国维引用为成大事业大学问的第二境界。"
+  },
+  {
+    "id": "p28",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“大江东去，浪淘尽，千古风流人物”中的“赤壁”实际位于湖北哪里？",
+    "options": [
+      "黄冈黄州",
+      "咸宁赤壁市",
+      "荆州江陵",
+      "宜昌夷陵"
+    ],
+    "answer": 0,
+    "explanation": "苏轼被贬黄州（今湖北黄冈）时游览东坡赤壁（文赤壁），借古抒怀写下《念奴娇·赤壁怀古》。"
+  },
+  {
+    "id": "p29",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“身无彩凤双飞翼，心有灵犀一点通”中的“灵犀”原指什么？",
+    "options": [
+      "犀牛角中的白色纹理",
+      "传说中的神鸟",
+      "古代占卜铜镜",
+      "丝绸上的金线"
+    ],
+    "answer": 0,
+    "explanation": "古人认为犀牛角中有白纹如线贯穿首尾，称为“灵犀”，借以比喻心意相通。"
+  },
+  {
+    "id": "p30",
+    "category": "poetry",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“落红不是无情物，化作春泥更护花”出自清代哪位诗人的《己亥杂诗》？",
+    "options": [
+      "林则徐",
+      "魏源",
+      "龚自珍",
+      "黄遵宪"
+    ],
+    "answer": 2,
+    "explanation": "出自清代思想家、诗人龚自珍《己亥杂诗·其五》，寄托辞官后仍愿报效国家的赤诚。"
+  },
+  {
+    "id": "h01",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "中国历史上第一个大一统的封建王朝是？",
+    "options": [
+      "夏朝",
+      "周朝",
+      "秦朝",
+      "汉朝"
+    ],
+    "answer": 2,
+    "explanation": "公元前221年，秦王嬴政灭六国建立秦朝，确立了中央集权的大一统制度。"
+  },
+  {
+    "id": "h02",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“丝绸之路”的开拓者、两度出使西域的西汉外交家是？",
+    "options": [
+      "班超",
+      "张骞",
+      "霍去病",
+      "卫青"
+    ],
+    "answer": 1,
+    "explanation": "汉武帝时期张骞两度出使西域，打通了中原通往中亚与西亚的陆上通道。"
+  },
+  {
+    "id": "h03",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "中国四大发明中，在北宋由毕昇发明的是？",
+    "options": [
+      "造纸术",
+      "活字印刷术",
+      "指南针",
+      "火药"
+    ],
+    "answer": 1,
+    "explanation": "北宋庆历年间，平民工匠毕昇发明胶泥活字印刷术，极大推动了文化传播。"
+  },
+  {
+    "id": "h04",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“贞观之治”出现在哪位皇帝统治时期？",
+    "options": [
+      "唐高祖李渊",
+      "唐太宗李世民",
+      "唐玄宗李隆基",
+      "汉文帝刘恒"
+    ],
+    "answer": 1,
+    "explanation": "唐太宗李世民年号贞观，在位期间政治清明、经济繁荣，史称“贞观之治”。"
+  },
+  {
+    "id": "h05",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "明朝七下西洋、最远抵达非洲东海岸的航海家是？",
+    "options": [
+      "戚继光",
+      "郑成功",
+      "郑和",
+      "徐霞客"
+    ],
+    "answer": 2,
+    "explanation": "1405年至1433年，明朝郑和率庞大船队七下西洋，是世界航海史上的壮举。"
+  },
+  {
+    "id": "h06",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "中国历史上唯一一位正统女皇帝是？",
+    "options": [
+      "吕雉",
+      "武则天",
+      "慈禧",
+      "萧太后"
+    ],
+    "answer": 1,
+    "explanation": "公元690年，武则天改唐为周，自立为帝，成为中国历史上唯一的正统女皇帝。"
+  },
+  {
+    "id": "h07",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“纸上谈兵”这一历史典故与哪场著名战役有关？",
+    "options": [
+      "巨鹿之战",
+      "长平之战",
+      "官渡之战",
+      "淝水之战"
+    ],
+    "answer": 1,
+    "explanation": "战国长平之战中，赵括只懂兵书不知变通，导致赵军惨败于秦将白起。"
+  },
+  {
+    "id": "h08",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "司马迁编撰的中国第一部纪传体通史是？",
+    "options": [
+      "《汉书》",
+      "《资治通鉴》",
+      "《史记》",
+      "《春秋》"
+    ],
+    "answer": 2,
+    "explanation": "《史记》记述了上自黄帝下至汉武帝太初年间三千余年历史，被鲁迅誉为“史家之绝唱”。"
+  },
+  {
+    "id": "h09",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "1492年率船队横渡大西洋抵达美洲的航海家是？",
+    "options": [
+      "麦哲伦",
+      "达·伽马",
+      "哥伦布",
+      "库克"
+    ],
+    "answer": 2,
+    "explanation": "1492年哥伦布受西班牙王室资助西航，抵达巴哈马群岛，开启地理大发现新高潮。"
+  },
+  {
+    "id": "h10",
+    "category": "history",
+    "difficulty": 1,
+    "type": "text",
+    "question": "奠定三国鼎立局面的著名以少胜多战役是？",
+    "options": [
+      "官渡之战",
+      "赤壁之战",
+      "夷陵之战",
+      "巨鹿之战"
+    ],
+    "answer": 1,
+    "explanation": "建安十三年（208年），孙刘联军在赤壁火攻大破曹操，奠定了三国鼎立的基础。"
+  },
+  {
+    "id": "h11",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "北宋司马光主持编纂的我国最大编年体通史是？",
+    "options": [
+      "《通典》",
+      "《资治通鉴》",
+      "《文献通考》",
+      "《左传》"
+    ],
+    "answer": 1,
+    "explanation": "《资治通鉴》上起战国三家分晋，下终五代，历时19年编成，意在“鉴于往事，有资于治道”。"
+  },
+  {
+    "id": "h12",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "世界上最早的纸币“交子”诞生于我国哪个朝代和地区？",
+    "options": [
+      "唐代长安",
+      "北宋四川",
+      "南宋临安",
+      "元代大都"
+    ],
+    "answer": 1,
+    "explanation": "北宋初期四川地区铁钱笨重，商人联合发行了世界上最早的纸币“交子”。"
+  },
+  {
+    "id": "h13",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "古希腊雅典民主政治达到顶峰是在哪位执政官时期？",
+    "options": [
+      "梭伦",
+      "克里斯提尼",
+      "伯里克利",
+      "亚历山大"
+    ],
+    "answer": 2,
+    "explanation": "公元前5世纪伯里克利执政期间，雅典公民大会权力达到顶峰，史称“黄金时代”。"
+  },
+  {
+    "id": "h14",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "1839年在广东虎门主持销毁鸦片的清朝大臣是？",
+    "options": [
+      "左宗棠",
+      "林则徐",
+      "李鸿章",
+      "曾国藩"
+    ],
+    "answer": 1,
+    "explanation": "1839年6月，钦差大臣林则徐在虎门海滩当众销毁收缴的鸦片，史称虎门销烟。"
+  },
+  {
+    "id": "h15",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "欧洲文艺复兴运动的发源地是？",
+    "options": [
+      "法国",
+      "英国",
+      "意大利",
+      "德国"
+    ],
+    "answer": 2,
+    "explanation": "14世纪起，商品经济繁荣的意大利佛罗伦萨等城邦率先兴起人文主义与文艺复兴运动。"
+  },
+  {
+    "id": "h16",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“杯酒释兵权”是哪位皇帝采取的加强中央集权举措？",
+    "options": [
+      "汉高祖刘邦",
+      "宋太祖赵匡胤",
+      "明太祖朱元璋",
+      "唐太宗李世民"
+    ],
+    "answer": 1,
+    "explanation": "北宋建立后，赵匡胤通过宴饮劝说禁军高级将领交出兵权，避免了藩镇割据重演。"
+  },
+  {
+    "id": "h17",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "古代两河流域颁布的现存最早较完整成文法典是？",
+    "options": [
+      "《十二铜表法》",
+      "《汉谟拉比法典》",
+      "《查士丁尼法典》",
+      "《摩奴法典》"
+    ],
+    "answer": 1,
+    "explanation": "古巴比伦国王汉谟拉比于公元前18世纪颁布《汉谟拉比法典》，刻于黑色玄武岩石柱上。"
+  },
+  {
+    "id": "h18",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "标志中国新民主主义革命开端的历史事件是？",
+    "options": [
+      "辛亥革命",
+      "五四运动",
+      "新文化运动",
+      "北伐战争"
+    ],
+    "answer": 1,
+    "explanation": "1919年5月4日爆发的五四运动是一场彻底的反帝反封建爱国运动，工人阶级登上历史舞台。"
+  },
+  {
+    "id": "h19",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“风声鹤唳，草木皆兵”出自哪场著名战役？",
+    "options": [
+      "淝水之战",
+      "官渡之战",
+      "昆阳之战",
+      "牧野之战"
+    ],
+    "answer": 0,
+    "explanation": "公元383年淝水之战中，前秦苻坚大军败于东晋谢安、谢玄所率北府兵，溃逃时惊恐万状。"
+  },
+  {
+    "id": "h20",
+    "category": "history",
+    "difficulty": 2,
+    "type": "text",
+    "question": "英国工业革命中，改良蒸汽机并使其广泛投入生产的是？",
+    "options": [
+      "哈格里夫斯",
+      "詹姆斯·瓦特",
+      "史蒂芬孙",
+      "法拉第"
+    ],
+    "answer": 1,
+    "explanation": "18世纪后期瓦特改良复动式蒸汽机，使人类社会迈入“蒸汽时代”。"
+  },
+  {
+    "id": "h21",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "唐代科举制度中，由武则天首创的选拔方式是？",
+    "options": [
+      "进士科",
+      "殿试与武举",
+      "明经科",
+      "八股取士"
+    ],
+    "answer": 1,
+    "explanation": "武则天开创皇帝亲自主持的“殿试”并增设“武举”，打破门阀垄断，广揽人才。"
+  },
+  {
+    "id": "h22",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "1648年结束欧洲三十年战争、确立近代主权国家体系的条约是？",
+    "options": [
+      "《威斯特伐利亚和约》",
+      "《乌得勒支和约》",
+      "《维也纳条约》",
+      "《凡尔赛条约》"
+    ],
+    "answer": 0,
+    "explanation": "《威斯特伐利亚和约》确立了国家主权独立与领土完整原则，被称为近代国际关系体系的开端。"
+  },
+  {
+    "id": "h23",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "明朝万历年间由张居正推行的著名赋税改革称为？",
+    "options": [
+      "两税法",
+      "一条鞭法",
+      "摊丁入亩",
+      "青苗法"
+    ],
+    "answer": 1,
+    "explanation": "一条鞭法将田赋、徭役及杂税合并为一并折银征收，简化税制并促进商品经济发展。"
+  },
+  {
+    "id": "h24",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "公元前356年主持秦国变法、为秦统一奠定基石的政治家是？",
+    "options": [
+      "李悝",
+      "吴起",
+      "商鞅",
+      "管仲"
+    ],
+    "answer": 2,
+    "explanation": "秦孝公任用商鞅推行废井田、奖军功、设县制等变法，使秦国迅速成为战国最强霸主。"
+  },
+  {
+    "id": "h25",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "世界上第一部比较完整的农业和手工业生产技术综合著作《天工开物》作者是？",
+    "options": [
+      "徐光启",
+      "宋应星",
+      "李时珍",
+      "沈括"
+    ],
+    "answer": 1,
+    "explanation": "明末科学家宋应星所著《天工开物》被誉为“中国17世纪的工艺百科全书”。"
+  },
+  {
+    "id": "h26",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "1868年日本开启近代化转型的重大改革称为？",
+    "options": [
+      "大化改新",
+      "明治维新",
+      "安政改革",
+      "大正民主"
+    ],
+    "answer": 1,
+    "explanation": "明治维新通过废藩置县、殖产兴业、文明开化等举措，使日本走上近代化道路。"
+  },
+  {
+    "id": "h27",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "西汉时期，为解决王国尾大不掉问题，汉武帝采纳主父偃建议推行了什么政策？",
+    "options": [
+      "削藩令",
+      "推恩令",
+      "察举制",
+      "盐铁官营"
+    ],
+    "answer": 1,
+    "explanation": "“推恩令”允许诸侯王将封地分给所有子弟，名义上施恩，实则巧妙瓦解了王国势力。"
+  },
+  {
+    "id": "h28",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "1453年攻占君士坦丁堡、灭亡拜占庭帝国的是哪个帝国？",
+    "options": [
+      "阿拉伯帝国",
+      "奥斯曼帝国",
+      "波斯帝国",
+      "蒙古帝国"
+    ],
+    "answer": 1,
+    "explanation": "1453年奥斯曼帝国苏丹穆罕默德二世攻陷君士坦丁堡，延续千年的拜占庭帝国覆灭。"
+  },
+  {
+    "id": "h29",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "中国近代史上第一批官派留美幼童计划是由谁主要倡议促成的？",
+    "options": [
+      "严复",
+      "容闳",
+      "詹天佑",
+      "魏源"
+    ],
+    "answer": 1,
+    "explanation": "首位毕业于耶鲁大学的中国留学生容闳力倡留学教育，促成1872年清政府派遣120名留美幼童。"
+  },
+  {
+    "id": "h30",
+    "category": "history",
+    "difficulty": 3,
+    "type": "text",
+    "question": "南宋时期，在崖山海战中以死殉国、背负幼帝投海的大臣是？",
+    "options": [
+      "岳飞",
+      "文天祥",
+      "陆秀夫",
+      "张世杰"
+    ],
+    "answer": 2,
+    "explanation": "1279年崖山海战南宋溃败，左丞相陆秀夫背负年仅八岁的宋末帝赵昺投海殉国。"
+  },
+  {
+    "id": "c01",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "经典台词“做人如果没梦想，跟咸鱼有什么分别？”出自周星驰哪部电影？",
+    "options": [
+      "《功夫》",
+      "《少林足球》",
+      "《喜剧之王》",
+      "《食神》"
+    ],
+    "answer": 1,
+    "explanation": "出自2001年周星驰自导自演的《少林足球》，成为华语影史最广为流传的励志台词之一。"
+  },
+  {
+    "id": "c02",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "动画电影《千与千寻》的导演是日本哪位大师？",
+    "options": [
+      "新海诚",
+      "细田守",
+      "宫崎骏",
+      "今敏"
+    ],
+    "answer": 2,
+    "explanation": "《千与千寻》由宫崎骏执导、吉卜力工作室制作，荣获第75届奥斯卡最佳动画长片奖。"
+  },
+  {
+    "id": "c03",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“生活就像一盒巧克力，你永远不知道下一块是什么味道”出自哪部电影？",
+    "options": [
+      "《肖申克的救赎》",
+      "《阿甘正传》",
+      "《当幸福来敲门》",
+      "《泰坦尼克号》"
+    ],
+    "answer": 1,
+    "explanation": "出自1994年罗伯特·泽米吉斯执导、汤姆·汉克斯主演的经典影片《阿甘正传》。"
+  },
+  {
+    "id": "c04",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "2019年引爆国产硬核科幻电影热潮的《流浪地球》改编自谁的同名小说？",
+    "options": [
+      "刘慈欣",
+      "韩松",
+      "王晋康",
+      "郝景芳"
+    ],
+    "answer": 0,
+    "explanation": "改编自中国科幻作家刘慈欣同名中篇小说，由郭帆执导，开启了中国重工业科幻电影新纪元。"
+  },
+  {
+    "id": "c05",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“我命由我不由天！”是哪部国产现象级动画电影的核心台词？",
+    "options": [
+      "《大圣归来》",
+      "《哪吒之魔童降世》",
+      "《长安三万里》",
+      "《白蛇：缘起》"
+    ],
+    "answer": 1,
+    "explanation": "出自2019年饺子执导的《哪吒之魔童降世》，以颠覆性改编赢得超50亿元票房。"
+  },
+  {
+    "id": "c06",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "经典古装剧《甄嬛传》中，甄嬛最初进宫时的封号是？",
+    "options": [
+      "莞常在",
+      "熹贵妃",
+      "惠贵人",
+      "安答应"
+    ],
+    "answer": 0,
+    "explanation": "甄嬛初入宫因酷似纯元皇后获赐封号“莞”，初封为莞常在。"
+  },
+  {
+    "id": "c07",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "电影《无间道》中，刘德华和梁朝伟在天台对峙的经典台词是？",
+    "options": [
+      "给我一个机会，我想做好人",
+      "出来混迟早要还的",
+      "对不起，我是警察",
+      "以上都有"
+    ],
+    "answer": 3,
+    "explanation": "《无间道》天台戏集齐了“我想做好人”“对不起，我是警察”等香港警匪片巅峰台词。"
+  },
+  {
+    "id": "c08",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "《哈利·波特》系列中，主角哈利被分院帽分到了哪个学院？",
+    "options": [
+      "斯莱特林",
+      "拉文克劳",
+      "赫奇帕奇",
+      "格兰芬多"
+    ],
+    "answer": 3,
+    "explanation": "格兰芬多象征勇气与胆识，哈利、罗恩、赫敏均就读于格兰芬多学院。"
+  },
+  {
+    "id": "c09",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“臣妾做不到啊！”这一爆火台词出自《甄嬛传》中哪位角色？",
+    "options": [
+      "华妃",
+      "皇后宜修",
+      "安陵容",
+      "太后"
+    ],
+    "answer": 1,
+    "explanation": "由蔡少芬饰演的皇后乌拉那拉·宜修在真相败露、崩溃哭诉时喊出的名台词。"
+  },
+  {
+    "id": "c10",
+    "category": "cinema",
+    "difficulty": 1,
+    "type": "text",
+    "question": "漫威电影宇宙中，钢铁侠托尼·斯塔克在《复仇者联盟4》打响指前说的话是？",
+    "options": [
+      "I am inevitable",
+      "Avengers Assemble",
+      "I am Iron Man",
+      "I love you 3000"
+    ],
+    "answer": 2,
+    "explanation": "托尼·斯塔克以“I am Iron Man”呼应2008年《钢铁侠1》结尾，完成史诗闭环。"
+  },
+  {
+    "id": "c11",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "克里斯托弗·诺兰执导的《盗梦空间》中，男主柯布用来判断梦境与现实的图腾是？",
+    "options": [
+      "一枚硬币",
+      "一只陀螺",
+      "一颗骰子",
+      "一块怀表"
+    ],
+    "answer": 1,
+    "explanation": "片中金属陀螺在梦境中会永不停歇地旋转，影片结尾未停的陀螺成为影史著名开放式结局。"
+  },
+  {
+    "id": "c12",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "华语影史唯一获得戛纳国际电影节最高荣誉“金棕榈奖”的电影是？",
+    "options": [
+      "《活着》",
+      "《霸王别姬》",
+      "《花样年华》",
+      "《卧虎藏龙》"
+    ],
+    "answer": 1,
+    "explanation": "1993年陈凯歌执导、张国荣主演的《霸王别姬》斩获第46届戛纳电影节金棕榈奖。"
+  },
+  {
+    "id": "c13",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "国产剧《狂飙》中，高启强从卖鱼贩发迹前曾研读哪本古籍？",
+    "options": [
+      "《资治通鉴》",
+      "《孙子兵法》",
+      "《道德经》",
+      "《鬼谷子》"
+    ],
+    "answer": 1,
+    "explanation": "安欣推荐高启强读《孙子兵法》，结果“读《孙子兵法》，品启强人生”成为全网热梗。"
+  },
+  {
+    "id": "c14",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "电影《让子弹飞》中，姜文饰演的张麻子与葛优饰演的汤师爷联手对抗的恶霸是？",
+    "options": [
+      "黄四郎",
+      "武举人",
+      "胡万",
+      "张牧之"
+    ],
+    "answer": 0,
+    "explanation": "周润发饰演的鹅城霸主黄四郎与张麻子展开了充满隐喻与黑色幽默的智斗。"
+  },
+  {
+    "id": "c15",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "2020年成为首部斩获奥斯卡最佳影片奖的非英语电影是？",
+    "options": [
+      "《罗马》",
+      "《寄生虫》",
+      "《小偷家族》",
+      "《卧虎藏龙》"
+    ],
+    "answer": 1,
+    "explanation": "韩国导演奉俊昊执导的《寄生虫》在第92届奥斯卡横扫最佳影片、最佳导演等四项大奖。"
+  },
+  {
+    "id": "c16",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "动画电影《长安三万里》以哪位唐代诗人的回忆串联起大唐群星？",
+    "options": [
+      "李白",
+      "杜甫",
+      "高适",
+      "王维"
+    ],
+    "answer": 2,
+    "explanation": "影片以晚年高适的视角回望他与李白长达数十年的友情与盛唐由盛转衰的画卷。"
+  },
+  {
+    "id": "c17",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "经典美剧《绝命毒师》中，男主老白（Walter White）原本的职业是？",
+    "options": [
+      "高中化学老师",
+      "大学物理教授",
+      "制药厂工程师",
+      "法医"
+    ],
+    "answer": 0,
+    "explanation": "沃尔特·怀特原是一名才华被埋没的高中化学老师，确诊肺癌后走上不归路。"
+  },
+  {
+    "id": "c18",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "王家卫执导、梁朝伟与张曼玉主演的《花样年华》中，标志性的门牌号码是？",
+    "options": [
+      "2046",
+      "1997",
+      "2000",
+      "1962"
+    ],
+    "answer": 0,
+    "explanation": "周慕云租住的酒店房间号为2046，后来王家卫还专门拍摄了续作概念电影《2046》。"
+  },
+  {
+    "id": "c19",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "国产情景喜剧《武林外传》的故事主要发生在哪家客栈？",
+    "options": [
+      "龙门客栈",
+      "同福客栈",
+      "悦来客栈",
+      "有间客栈"
+    ],
+    "answer": 1,
+    "explanation": "《武林外传》围绕七侠镇同福客栈里佟湘玉、白展堂、郭芙蓉等人的爆笑江湖日常展开。"
+  },
+  {
+    "id": "c20",
+    "category": "cinema",
+    "difficulty": 2,
+    "type": "text",
+    "question": "科幻巨制《星际穿越》中，人类通过位于哪颗行星附近的虫洞探索新家园？",
+    "options": [
+      "木星",
+      "土星",
+      "火星",
+      "海王星"
+    ],
+    "answer": 1,
+    "explanation": "影片中神秘虫洞出现在土星轨道附近，由“他们”放置以拯救陷入生态危机的人类。"
+  },
+  {
+    "id": "c21",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "影史公认的“第一部真正意义上的科幻电影”《月球旅行记》（1902）的导演是？",
+    "options": [
+      "卢米埃尔兄弟",
+      "乔治·梅里爱",
+      "查理·卓别林",
+      "弗里茨·朗"
+    ],
+    "answer": 1,
+    "explanation": "法国魔术师兼电影先驱乔治·梅里爱拍摄了《月球旅行记》，炮弹击中月球人脸的镜头永载影史。"
+  },
+  {
+    "id": "c22",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "黑泽明哪部1950年电影首创“多视角罗生门式叙事”并斩获威尼斯金狮奖？",
+    "options": [
+      "《七武士》",
+      "《罗生门》",
+      "《乱》",
+      "《生之欲》"
+    ],
+    "answer": 1,
+    "explanation": "《罗生门》通过不同当事人各执一词的陈述揭示人性复杂，“罗生门”由此成为专有名词。"
+  },
+  {
+    "id": "c23",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "电影《肖申克的救赎》中，安迪用来遮盖越狱隧道的最后一张海报明星是？",
+    "options": [
+      "丽塔·海华丝",
+      "玛丽莲·梦露",
+      "拉蔻儿·薇芝",
+      "奥黛丽·赫本"
+    ],
+    "answer": 2,
+    "explanation": "安迪先后贴过丽塔·海华丝、玛丽莲·梦露，最后一张是《公元前一百万年》中的拉蔻儿·薇芝。"
+  },
+  {
+    "id": "c24",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "国产高分悬疑剧《漫长的季节》中，范伟饰演的退休火车司机叫什么名字？",
+    "options": [
+      "王响",
+      "龚彪",
+      "马德胜",
+      "傅卫军"
+    ],
+    "answer": 0,
+    "explanation": "《漫长的季节》以桦林钢厂火车司机王响跨越近二十年的追凶之路，谱写东北往事挽歌。"
+  },
+  {
+    "id": "c25",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "在电影镜头语言中，被称为“希区柯克变焦”（Dolly Zoom）的效果是如何拍摄的？",
+    "options": [
+      "摄影机快速旋转360度",
+      "摄影机移动与变焦方向相反",
+      "慢动作升格拍摄",
+      "长镜头一镜到底"
+    ],
+    "answer": 1,
+    "explanation": "摄影机推近同时广角拉远（或反之），使主体大小不变而背景剧烈变形，最早用于《迷魂记》。"
+  },
+  {
+    "id": "c26",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "杨德昌导演荣获戛纳最佳导演奖的华语影史神作是？",
+    "options": [
+      "《牯岭街少年杀人事件》",
+      "《一一》",
+      "《恐怖分子》",
+      "《独立时代》"
+    ],
+    "answer": 1,
+    "explanation": "2000年《一一》以台北中产家庭三代人的日常展现生命全景，为杨德昌赢得戛纳最佳导演奖。"
+  },
+  {
+    "id": "c27",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "昆汀·塔伦蒂诺凭借哪部环形叙事犯罪片拿下1994年戛纳金棕榈奖？",
+    "options": [
+      "《落水狗》",
+      "《低俗小说》",
+      "《杀死比尔》",
+      "《无耻混蛋》"
+    ],
+    "answer": 1,
+    "explanation": "《低俗小说》以非线性拼贴叙事和黑色幽默对白重塑了90年代独立电影美学。"
+  },
+  {
+    "id": "c28",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "电影《大话西游》中，至尊宝用来穿越时空的法宝是？",
+    "options": [
+      "紫青宝剑",
+      "照妖镜",
+      "月光宝盒",
+      "紧箍咒"
+    ],
+    "answer": 2,
+    "explanation": "喊出“般若波罗蜜”即可借月光宝盒穿梭时空，成为华语影迷心中最经典的奇幻意象。"
+  },
+  {
+    "id": "c29",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "电影《楚门的世界》结尾，楚门走出摄影棚门前留下的经典告别台词是？",
+    "options": [
+      "再见，新世界",
+      "祝你早安、午安、晚安",
+      "人生如戏",
+      "我要去看真正的海"
+    ],
+    "answer": 1,
+    "explanation": "“如果再也见不到你，祝你早安、午安、晚安”是楚门告别虚假世界、走向自由的动人宣言。"
+  },
+  {
+    "id": "c30",
+    "category": "cinema",
+    "difficulty": 3,
+    "type": "text",
+    "question": "国产剧《琅琊榜》中，梅长苏真实身份是昔日赤焰军的少帅，他原名是？",
+    "options": [
+      "萧景琰",
+      "林殊",
+      "霓凰",
+      "言豫津"
+    ],
+    "answer": 1,
+    "explanation": "赤焰军少帅林殊在梅岭惨案中死里逃生，化名梅长苏重返金陵，为七万英灵洗雪冤屈。"
+  },
+  {
+    "id": "s01",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "周杰伦的首张个人音乐专辑叫什么名字？",
+    "options": [
+      "《范特西》",
+      "《Jay》",
+      "《八度空间》",
+      "《叶惠美》"
+    ],
+    "answer": 1,
+    "explanation": "2000年11月周杰伦发行首张同名专辑《Jay》，收录《可爱女人》《星晴》《龙卷风》等金曲。"
+  },
+  {
+    "id": "s02",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "被称为“歌神”的香港四大天王之一是？",
+    "options": [
+      "刘德华",
+      "张学友",
+      "郭富城",
+      "黎明"
+    ],
+    "answer": 1,
+    "explanation": "张学友凭借精湛唱功与《吻别》《遥远的她》等海量金曲，被公认为华语乐坛“歌神”。"
+  },
+  {
+    "id": "s03",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "歌曲《青花瓷》的作词人是？",
+    "options": [
+      "林夕",
+      "黄伟文",
+      "方文山",
+      "李宗盛"
+    ],
+    "answer": 2,
+    "explanation": "方文山为周杰伦创作了《青花瓷》《东风破》《菊花台》等一系列国风词作经典。"
+  },
+  {
+    "id": "s04",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“我不要你觉得，我要我觉得”出自哪位艺人在综艺《中餐厅》中的金句？",
+    "options": [
+      "黄晓明",
+      "沈腾",
+      "邓超",
+      "沙溢"
+    ],
+    "answer": 0,
+    "explanation": "黄晓明在《中餐厅第三季》中作为店长说出的“明学”金句，引发全网二创热潮。"
+  },
+  {
+    "id": "s05",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "“蓝莲花”“曾经的你”等摇滚金曲的演唱者是？",
+    "options": [
+      "汪峰",
+      "许巍",
+      "郑钧",
+      "朴树"
+    ],
+    "answer": 1,
+    "explanation": "许巍的《蓝莲花》《曾经的你》曲调温暖洒脱，成为几代人公路旅行的必备歌单。"
+  },
+  {
+    "id": "s06",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "《孤勇者》成为全网传唱神曲，它的原唱歌手是？",
+    "options": [
+      "陈奕迅",
+      "林俊杰",
+      "薛之谦",
+      "张杰"
+    ],
+    "answer": 0,
+    "explanation": "《孤勇者》是《英雄联盟：双城之战》中文主题曲，由唐恬作词、钱雷作曲、陈奕迅演唱。"
+  },
+  {
+    "id": "s07",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "在综艺《明星大侦探》中，常驻“双北CP”指的是何炅和哪位主持人？",
+    "options": [
+      "汪涵",
+      "撒贝宁",
+      "维嘉",
+      "大张伟"
+    ],
+    "answer": 1,
+    "explanation": "何炅（毕业于北京外国语大学）与撒贝宁（毕业于北京大学）因高智商互动被称为“双北”。"
+  },
+  {
+    "id": "s08",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "华语乐坛组合“凤凰传奇”的两位成员是杨魏玲花和？",
+    "options": [
+      "曾毅",
+      "羽凡",
+      "海泉",
+      "刀郎"
+    ],
+    "answer": 0,
+    "explanation": "玲花高亢嘹亮的嗓音搭配曾毅的说唱与和声，打造了《最炫民族风》《奢香夫人》等国民神曲。"
+  },
+  {
+    "id": "s09",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "著名流行音乐天王迈克尔·杰克逊最具代表性的舞步是？",
+    "options": [
+      "机械舞",
+      "太空步（月球漫步）",
+      "霹雳舞",
+      "探戈"
+    ],
+    "answer": 1,
+    "explanation": "1983年迈克尔·杰克逊在表演《Billie Jean》时首次惊艳展示太空步（Moonwalk）。"
+  },
+  {
+    "id": "s10",
+    "category": "starlight",
+    "difficulty": 1,
+    "type": "text",
+    "question": "开心麻花喜剧演员沈腾与哪位搭档合作了《夏洛特烦恼》《独行月球》等多部爆款？",
+    "options": [
+      "贾玲",
+      "马丽",
+      "张小斐",
+      "宋丹丹"
+    ],
+    "answer": 1,
+    "explanation": "“沈马组合”（沈腾、马丽）是华语喜剧界极具票房号召力的黄金搭档。"
+  },
+  {
+    "id": "s11",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "Beyond乐队经典励志粤语歌曲《海阔天空》的词曲作者及主唱是？",
+    "options": [
+      "黄贯中",
+      "黄家强",
+      "黄家驹",
+      "叶世荣"
+    ],
+    "answer": 2,
+    "explanation": "1993年黄家驹创作并演唱的《海阔天空》成为跨越时代的华语摇滚不朽圣歌。"
+  },
+  {
+    "id": "s12",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "林俊杰被歌迷亲切称为“行走的CD”，他的代表作《江南》发行于哪一年？",
+    "options": [
+      "2001年",
+      "2004年",
+      "2008年",
+      "2010年"
+    ],
+    "answer": 1,
+    "explanation": "2004年林俊杰发行第二张专辑《第二天堂》，主打歌《江南》红遍大江南北。"
+  },
+  {
+    "id": "s13",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "在《歌手》及春晚舞台以空灵海豚音与多变唱腔惊艳观众的歌手周深，其成名代表作是？",
+    "options": [
+      "《大鱼》",
+      "《起风了》",
+      "《光年之外》",
+      "《追光者》"
+    ],
+    "answer": 0,
+    "explanation": "2016年周深为动画电影《大鱼海棠》演唱印象曲《大鱼》，凭空灵天籁之音火遍全网。"
+  },
+  {
+    "id": "s14",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "华语乐坛天后王菲演唱的《匆匆那年》《红豆》等金曲广为流传，她曾在1998年春晚与哪位歌手合唱《相约九八》？",
+    "options": [
+      "张惠妹",
+      "那英",
+      "林忆莲",
+      "莫文蔚"
+    ],
+    "answer": 1,
+    "explanation": "1998年央视春晚上，王菲与那英联袂合唱《相约九八》，成为几代人心中的经典时代记忆。"
+  },
+  {
+    "id": "s15",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“五月天”乐队的主唱是？",
+    "options": [
+      "怪兽",
+      "玛莎",
+      "阿信（陈信宏）",
+      "石头"
+    ],
+    "answer": 2,
+    "explanation": "五月天由主唱阿信、团长怪兽、贝斯玛莎、吉他石头、鼓手冠佑五人组成。"
+  },
+  {
+    "id": "s16",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "美国流行天后泰勒·斯威夫特（Taylor Swift）被中国粉丝亲切称为？",
+    "options": [
+      "水果姐",
+      "霉霉",
+      "牛姐",
+      "碧局"
+    ],
+    "answer": 1,
+    "explanation": "因早期多首单曲冲击Billboard冠军惜败居亚军被调侃“倒霉”，又因颜值高被称为“美美/霉霉”。"
+  },
+  {
+    "id": "s17",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "选秀综艺《乘风破浪的姐姐》第一季的成团见证人是？",
+    "options": [
+      "何炅",
+      "黄晓明",
+      "汪涵",
+      "撒贝宁"
+    ],
+    "answer": 1,
+    "explanation": "2020年《乘风破浪的姐姐》第一季由黄晓明担任成团见证人，展现30+女性舞台魅力。"
+  },
+  {
+    "id": "s18",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "被称为“华语音乐教父”、写过《凡人歌》《山丘》的音乐人是？",
+    "options": [
+      "罗大佑",
+      "李宗盛",
+      "小虫",
+      "伍佰"
+    ],
+    "answer": 1,
+    "explanation": "李宗盛既是金牌制作人也是顶级词曲作者，“年少不听李宗盛，听懂已是不惑年”。"
+  },
+  {
+    "id": "s19",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "“你是我的神！”是哪位艺人在2013年《快乐男声》直播现场喊出的名场面？",
+    "options": [
+      "海清",
+      "杨幂",
+      "谢霆锋",
+      "李宇春"
+    ],
+    "answer": 0,
+    "explanation": "演员海清在节目现场单膝下跪对欧豪喊出“你是我的神”，多年后因考古翻红成热梗。"
+  },
+  {
+    "id": "s20",
+    "category": "starlight",
+    "difficulty": 2,
+    "type": "text",
+    "question": "邓紫棋（G.E.M.）在《我是歌手》第二季中凭借翻唱哪首歌曲一战封神？",
+    "options": [
+      "《泡沫》",
+      "《喜欢你》",
+      "《存在》",
+      "《龙卷风》"
+    ],
+    "answer": 0,
+    "explanation": "邓紫棋在首期以原创《泡沫》惊艳全场，随后《喜欢你》《存在》接连出圈。"
+  },
+  {
+    "id": "s21",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "香港词坛并称“两个伟文”的填词大师分别是黄伟文和哪位原名梁伟文的词人？",
+    "options": [
+      "林夕",
+      "卢国沾",
+      "潘源良",
+      "郑国江"
+    ],
+    "answer": 0,
+    "explanation": "林夕本名梁伟文，与黄伟文合称香港词坛“双伟文”，几乎承包了半个粤语黄金时代。"
+  },
+  {
+    "id": "s22",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "1994年“魔岩三杰”在香港红磡体育馆举办了轰动亚洲的摇滚演唱会，其中不包括谁？",
+    "options": [
+      "窦唯",
+      "张楚",
+      "何勇",
+      "崔健"
+    ],
+    "answer": 3,
+    "explanation": "“魔岩三杰”指窦唯、张楚、何勇，崔健则是中国摇滚乐的开山鼻祖。"
+  },
+  {
+    "id": "s23",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "音乐剧/音乐节目中常说的“假声男高音”在专业声乐术语中叫什么？",
+    "options": [
+      "Tenor",
+      "Countertenor",
+      "Baritone",
+      "Soprano"
+    ],
+    "answer": 1,
+    "explanation": "Countertenor（假声男高音）指能用假声或混声演唱女中音乃至女高音音域的男歌手。"
+  },
+  {
+    "id": "s24",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "乐队“万能青年旅店”凭借哪首史诗级摇滚单曲唱响“如此生活三十年，直到大厦崩塌”？",
+    "options": [
+      "《秦皇岛》",
+      "《杀死那个石家庄人》",
+      "《揪心的玩笑与漫长的白日梦》",
+      "《山雀》"
+    ],
+    "answer": 1,
+    "explanation": "收录于2010年同名专辑，《杀死那个石家庄人》用小号与吉他奏出时代变迁的苍凉史诗。"
+  },
+  {
+    "id": "s25",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "英国传奇乐队皇后乐队（Queen）融合歌剧与硬摇滚的6分钟传世神曲是？",
+    "options": [
+      "《We Will Rock You》",
+      "《Bohemian Rhapsody》",
+      "《Hotel California》",
+      "《Yesterday》"
+    ],
+    "answer": 1,
+    "explanation": "1975年《波西米亚狂想曲》打破流行单曲结构常规，无副歌却成摇滚史最伟大单曲之一。"
+  },
+  {
+    "id": "s26",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "被称为“台湾金曲奖大满贯”首位华语女歌手（曾单届包揽多奖）且代表作有《舞娘》的是？",
+    "options": [
+      "蔡依林",
+      "张惠妹",
+      "孙燕姿",
+      "萧亚轩"
+    ],
+    "answer": 0,
+    "explanation": "蔡依林凭借《舞娘》《呸》《Ugly Beauty》不断突破舞曲与概念专辑边界，多次斩获金曲奖。"
+  },
+  {
+    "id": "s27",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "综艺《乐队的夏天》第一季最终夺得“Hot 5”第一名的冠军乐队是？",
+    "options": [
+      "痛仰乐队",
+      "新裤子乐队",
+      "刺猬乐队",
+      "盘尼西林"
+    ],
+    "answer": 1,
+    "explanation": "2019年《乐队的夏天》第一季中，彭磊领衔的新裤子乐队以复古迪斯科摇滚夺得总冠军。"
+  },
+  {
+    "id": "s28",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "歌手陶喆被誉为华语R&B教父，他1997年首张同名专辑中改编自台湾民谣的金曲是？",
+    "options": [
+      "《小镇姑娘》",
+      "《望春风》",
+      "《爱很简单》",
+      "《流沙》"
+    ],
+    "answer": 1,
+    "explanation": "陶喆用纯人声阿卡贝拉与R&B律动重新编曲经典民谣《望春风》，震惊华语乐坛。"
+  },
+  {
+    "id": "s29",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "日本动漫音乐大师久石让最常合作、共同成就无数经典的动画导演是？",
+    "options": [
+      "大友克洋",
+      "宫崎骏",
+      "押井守",
+      "庵野秀明"
+    ],
+    "answer": 1,
+    "explanation": "从《风之谷》到《千与千寻》《哈尔的移动城堡》，久石让与宫崎骏构筑了影史最动人的音画组合。"
+  },
+  {
+    "id": "s30",
+    "category": "starlight",
+    "difficulty": 3,
+    "type": "text",
+    "question": "著名相声演员郭德纲创立的民间相声社团最初的名字叫什么？",
+    "options": [
+      "德云社",
+      "北京相声大会",
+      "嘻哈包袱铺",
+      "青曲社"
+    ],
+    "answer": 1,
+    "explanation": "1995年郭德纲与张文顺、李菁共同创办“北京相声大会”，2003年正式更名为“德云社”。"
+  },
+  {
+    "id": "o01",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "人体中最大的器官是？",
+    "options": [
+      "肝脏",
+      "大脑",
+      "皮肤",
+      "小肠"
+    ],
+    "answer": 2,
+    "explanation": "皮肤覆盖人体全身表面，成人皮肤面积约1.5~2平方米，是人体面积最大、最重的器官。"
+  },
+  {
+    "id": "o02",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "太阳系八大行星中，体积最大的是哪一颗？",
+    "options": [
+      "土星",
+      "木星",
+      "海王星",
+      "地球"
+    ],
+    "answer": 1,
+    "explanation": "木星是气态巨行星，体积约为地球的1300多倍，质量超过其余七大行星总和的2.5倍。"
+  },
+  {
+    "id": "o03",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "在标准大气压下，纯水的沸点是多少摄氏度？",
+    "options": [
+      "80℃",
+      "90℃",
+      "100℃",
+      "120℃"
+    ],
+    "answer": 2,
+    "explanation": "标准大气压（101.325 kPa）下纯水沸点为100℃；高海拔气压降低时，水的沸点也会下降。"
+  },
+  {
+    "id": "o04",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "日常生活中，如果炒菜时油锅着火，最正确的灭火方法是？",
+    "options": [
+      "立刻泼冷水",
+      "盖上锅盖隔绝空气",
+      "用嘴猛吹",
+      "端起锅跑向阳台"
+    ],
+    "answer": 1,
+    "explanation": "油比水轻，泼水会导致热油飞溅扩大火势；迅速盖上锅盖或倒入大量青菜才能安全窒息灭火。"
+  },
+  {
+    "id": "o05",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "地球大气层中含量最多的气体是？",
+    "options": [
+      "氧气",
+      "氮气",
+      "二氧化碳",
+      "氩气"
+    ],
+    "answer": 1,
+    "explanation": "干燥空气按体积计算，氮气约占78%，氧气约占21%，其余为氩气、二氧化碳等。"
+  },
+  {
+    "id": "o06",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "被称为“沙漠之舟”的动物是？",
+    "options": [
+      "鸵鸟",
+      "骆驼",
+      "羚羊",
+      "藏羚"
+    ],
+    "answer": 1,
+    "explanation": "骆驼驼峰储存大量脂肪、睫毛浓密防沙且耐旱极强，是沙漠中重要的负重与交通动物。"
+  },
+  {
+    "id": "o07",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "光在真空中的传播速度大约是每秒多少公里？",
+    "options": [
+      "3万公里",
+      "30万公里",
+      "300万公里",
+      "3000公里"
+    ],
+    "answer": 1,
+    "explanation": "真空光速精确值为299,792,458米/秒，约合30万公里/秒，是宇宙中信息传递的速度极限。"
+  },
+  {
+    "id": "o08",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "以下哪种水果切开后容易变黑，主要是因为发生了酶促褐变？",
+    "options": [
+      "西瓜",
+      "苹果",
+      "橙子",
+      "葡萄"
+    ],
+    "answer": 1,
+    "explanation": "苹果富含多酚类物质和多酚氧化酶，切开接触空气中的氧气后会被氧化生成褐色物质。"
+  },
+  {
+    "id": "o09",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "声音在以下哪种介质中传播速度最快？",
+    "options": [
+      "真空",
+      "空气",
+      "水",
+      "钢铁"
+    ],
+    "answer": 3,
+    "explanation": "声音不能在真空中传播；一般固体中声速大于液体，液体大于气体，钢铁中声速可达约5200米/秒。"
+  },
+  {
+    "id": "o10",
+    "category": "omni",
+    "difficulty": 1,
+    "type": "text",
+    "question": "中国农历的“二十四节气”中，第一个节气是？",
+    "options": [
+      "大寒",
+      "立春",
+      "雨水",
+      "春分"
+    ],
+    "answer": 1,
+    "explanation": "二十四节气以“立春”为岁首，标志着万物闭藏的冬季结束，风和日暖的春季开始。"
+  },
+  {
+    "id": "o11",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "企鹅主要自然栖息在地球的哪个半球？",
+    "options": [
+      "北半球",
+      "南半球",
+      "赤道热带雨林",
+      "仅在北极圈"
+    ],
+    "answer": 1,
+    "explanation": "野生企鹅几乎全部分布在南半球（从南极洲到南美、非洲南部及加拉帕戈斯群岛），北极没有野生企鹅。"
+  },
+  {
+    "id": "o12",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "微波炉加热食物的基本原理是利用微波使食物中的哪种分子高频振动生热？",
+    "options": [
+      "铁离子",
+      "极性水分子",
+      "碳原子",
+      "蛋白质链"
+    ],
+    "answer": 1,
+    "explanation": "微波炉发射2.45GHz高频电磁波，使食物中的极性水分子每秒高速翻转摩擦产生热量。"
+  },
+  {
+    "id": "o13",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "章鱼拥有几颗心脏？",
+    "options": [
+      "1颗",
+      "2颗",
+      "3颗",
+      "4颗"
+    ],
+    "answer": 2,
+    "explanation": "章鱼有3颗心脏：2颗鳃心负责将血液泵向鳃部获取氧气，1颗体心负责将含氧血输送全身。"
+  },
+  {
+    "id": "o14",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "为什么天空在晴朗的白天看起来是蓝色的？",
+    "options": [
+      "海水反射",
+      "瑞利散射使短波长蓝光更易散射",
+      "臭氧层本身是深蓝色",
+      "太阳只发蓝光"
+    ],
+    "answer": 1,
+    "explanation": "大气分子对波长较短的蓝紫光散射能力远强于红光（瑞利散射），且人眼对蓝光更敏感。"
+  },
+  {
+    "id": "o15",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "世界上海拔最高的高原是？",
+    "options": [
+      "巴西高原",
+      "青藏高原",
+      "东非高原",
+      "伊朗高原"
+    ],
+    "answer": 1,
+    "explanation": "青藏高原平均海拔在4000米以上，有“世界屋脊”和“地球第三极”之称。"
+  },
+  {
+    "id": "o16",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "以下哪种维生素人体可以通过晒太阳在皮肤中自行合成？",
+    "options": [
+      "维生素A",
+      "维生素C",
+      "维生素D",
+      "维生素B12"
+    ],
+    "answer": 2,
+    "explanation": "阳光中的UVB紫外线照射皮肤，能促使7-脱氢胆固醇转化为维生素D，促进钙吸收。"
+  },
+  {
+    "id": "o17",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "香蕉在植物学分类上属于？",
+    "options": [
+      "坚果",
+      "浆果",
+      "核果",
+      "瓜果"
+    ],
+    "answer": 1,
+    "explanation": "植物学上，由单心皮或多心皮合生子房发育、肉质多汁的果实称为浆果，香蕉、番茄、西瓜都属浆果，而草莓不是。"
+  },
+  {
+    "id": "o18",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "国际标准中，一张A4纸的长宽比大约是多少？",
+    "options": [
+      "4:3",
+      "16:9",
+      "√2:1（约1.414:1）",
+      "2:1"
+    ],
+    "answer": 2,
+    "explanation": "ISO 216标准采用√2:1（白银比例），这样纸张无论对折多少次，长宽比都保持完全不变。"
+  },
+  {
+    "id": "o19",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "世界上唯一能够倒着飞行的鸟类是？",
+    "options": [
+      "雨燕",
+      "蜂鸟",
+      "翠鸟",
+      "海鸥"
+    ],
+    "answer": 1,
+    "explanation": "蜂鸟肩关节高度灵活，翅膀呈8字形高速振翅，既能空中悬停也能向后倒飞。"
+  },
+  {
+    "id": "o20",
+    "category": "omni",
+    "difficulty": 2,
+    "type": "text",
+    "question": "人类首次成功登月（阿波罗11号）发生在哪一年？",
+    "options": [
+      "1961年",
+      "1965年",
+      "1969年",
+      "1972年"
+    ],
+    "answer": 2,
+    "explanation": "1969年7月20日，阿波罗11号登月舱着陆月球静海，尼尔·阿姆斯特朗迈出人类月球第一步。"
+  },
+  {
+    "id": "o21",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "太阳系中自转方向与绝大多数行星相反（自东向西）的行星是？",
+    "options": [
+      "水星",
+      "金星",
+      "火星",
+      "土星"
+    ],
+    "answer": 1,
+    "explanation": "金星呈逆向自转（自东向西），所以在金星上太阳是从西边升起、东边落下的。"
+  },
+  {
+    "id": "o22",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "常温常压下，唯一呈液态的金属元素是？",
+    "options": [
+      "镓",
+      "汞（水银）",
+      "铯",
+      "铅"
+    ],
+    "answer": 1,
+    "explanation": "汞（化学符号Hg）熔点低至-38.83℃，是常温常压下唯一呈液态的金属；镓熔点约29.8℃，体温可融化。"
+  },
+  {
+    "id": "o23",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“薛定谔的猫”是物理学哪个领域的著名思想实验？",
+    "options": [
+      "相对论",
+      "量子力学",
+      "热力学",
+      "流体力学"
+    ],
+    "answer": 1,
+    "explanation": "奥地利物理学家薛定谔于1935年提出，用于探讨量子叠加态从微观尺度延伸到宏观世界时的诠释问题。"
+  },
+  {
+    "id": "o24",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "计算机存储容量单位中，1 GiB 精确等于多少 MiB？",
+    "options": [
+      "1000",
+      "1024",
+      "512",
+      "2048"
+    ],
+    "answer": 1,
+    "explanation": "二进制前缀中 1 GiB = 2^10 MiB = 1024 MiB，而十进制前缀 1 GB = 1000 MB。"
+  },
+  {
+    "id": "o25",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "世界上最深的海沟“马里亚纳海沟”位于哪个大洋？",
+    "options": [
+      "大西洋",
+      "印度洋",
+      "太平洋",
+      "北冰洋"
+    ],
+    "answer": 2,
+    "explanation": "马里亚纳海沟位于西太平洋，其最深处“挑战者深渊”深达约10900余米。"
+  },
+  {
+    "id": "o26",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "为什么飞机在高空飞行时，机舱窗户通常设计成圆角而不是直角？",
+    "options": [
+      "为了更美观",
+      "分散应力集中防止金属疲劳破裂",
+      "节省玻璃材料",
+      "增大视野"
+    ],
+    "answer": 1,
+    "explanation": "高空内外压差巨大，直角窗口拐角会产生极高应力集中，早期彗星客机空难后航空界全面改用圆角舷窗。"
+  },
+  {
+    "id": "o27",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "人体中含铁量最高、负责在红细胞中运输氧气的蛋白质是？",
+    "options": [
+      "胰岛素",
+      "血红蛋白",
+      "胶原蛋白",
+      "抗体"
+    ],
+    "answer": 1,
+    "explanation": "血红蛋白中的血红素含有亚铁离子，可与氧气可逆结合，将氧气从肺部输送到全身组织。"
+  },
+  {
+    "id": "o28",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "“多普勒效应”解释了以下哪种常见生活现象？",
+    "options": [
+      "筷子插在水里看起来变弯",
+      "救护车驶近时警笛变尖、远离时变低沉",
+      "肥皂泡呈现彩色",
+      "冬天玻璃结霜"
+    ],
+    "answer": 1,
+    "explanation": "波源与观察者发生相对运动时，接收频率会改变：靠近频率升高（音调变尖），远离频率降低。"
+  },
+  {
+    "id": "o29",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "地球上自然界硬度最高的矿物是？",
+    "options": [
+      "刚玉（红蓝宝石）",
+      "石英",
+      "金刚石（钻石）",
+      "黄玉"
+    ],
+    "answer": 2,
+    "explanation": "金刚石在莫氏硬度表中位列最高级10级，其碳原子以极稳固的正四面体共价键相连。"
+  },
+  {
+    "id": "o30",
+    "category": "omni",
+    "difficulty": 3,
+    "type": "text",
+    "question": "植物通过光合作用释放出来的氧气，其氧原子主要来源于？",
+    "options": [
+      "二氧化碳",
+      "水",
+      "土壤矿物质",
+      "空气中的氮气"
+    ],
+    "answer": 1,
+    "explanation": "鲁宾和卡门用同位素标记法证实，光合作用光反应阶段光解水（H2O）释放出氧气。"
+  }
+];
+// Five Factions & 10 High-Detail Neo-Guochao Cyber-Ink Fighters
+const FACTIONS = {
+  poetry: {
+    id: 'poetry', name: '诗词阁', seal: '诗', color: '#F59E0B', glow: '#FDE047',
+    archetype: '暴击流', passive: '连击伤害额外 +20%', short: '古诗词 · 暴击流'
+  },
+  history: {
+    id: 'history', name: '历史殿', seal: '史', color: '#EF4444', glow: '#FB7185',
+    archetype: '坦克流', passive: '基础血量 +15%，答错反伤减半', short: '中外历史 · 坦克流'
+  },
+  cinema: {
+    id: 'cinema', name: '影视坊', seal: '影', color: '#A855F7', glow: '#E879F9',
+    archetype: '速度流', passive: '答对附带护盾并提升抢答势能', short: '经典影视 · 速度流'
+  },
+  starlight: {
+    id: 'starlight', name: '星光社', seal: '星', color: '#06B6D4', glow: '#67E8F9',
+    archetype: '爆发流', passive: '2 连击即可触发额外 EX 充能', short: '娱乐音乐 · 爆发流'
+  },
+  omni: {
+    id: 'omni', name: '万象楼', seal: '象', color: '#10B981', glow: '#6EE7B7',
+    archetype: '续航流', passive: '每累计答对 3 题回复 10% 最大生命', short: '百科常识 · 续航流'
+  }
+};
+
+const CHARACTERS = [
+  {
+    id: 'libai', faction: 'poetry', name: '李墨白', title: '青莲剑仙',
+    weapon: '流光青莲剑', ultName: '飞花破晓', ultEn: 'PETAL DAWNBREAKER',
+    baseHp: 1000, baseAtk: 145, primary: '#F59E0B', secondary: '#FEF08A', dark: '#451A03',
+    style: 'sword', hair: 'long-flow', visor: false, halo: 'lotus'
+  },
+  {
+    id: 'yian', faction: 'poetry', name: '易安', title: '清照词魂',
+    weapon: '鎏金玉笛 · 朱墨卷', ultName: '醉花斩月', ultEn: 'CRIMSON VERSE SLASH',
+    baseHp: 980, baseAtk: 148, primary: '#F97316', secondary: '#FDE68A', dark: '#431407',
+    style: 'flute', hair: 'bun-ribbon', visor: false, halo: 'scroll'
+  },
+  {
+    id: 'xiangyu', faction: 'history', name: '项天穹', title: '玄甲霸王',
+    weapon: '龙纹霸王戟', ultName: '史海镇魂', ultEn: 'CHRONICLE OBLITERATION',
+    baseHp: 1150, baseAtk: 140, primary: '#EF4444', secondary: '#FDE047', dark: '#450A0A',
+    style: 'halberd', hair: 'crown-plume', visor: true, halo: 'dragon'
+  },
+  {
+    id: 'zhuge', faction: 'history', name: '诸葛玄', title: '赤壁谋圣',
+    weapon: '赛博八卦羽扇', ultName: '东风破阵', ultEn: 'BAGUA TEMPEST PROTOCOL',
+    baseHp: 1150, baseAtk: 136, primary: '#DC2626', secondary: '#FCA5A5', dark: '#3B0712',
+    style: 'fan', hair: 'taoist-crown', visor: true, halo: 'bagua'
+  },
+  {
+    id: 'lujing', faction: 'cinema', name: '陆镜川', title: '霓虹导影',
+    weapon: '量子胶片刃', ultName: '影幕终章', ultEn: 'FINAL CUT OVERDRIVE',
+    baseHp: 1000, baseAtk: 142, primary: '#A855F7', secondary: '#E879F9', dark: '#2E1065',
+    style: 'filmblade', hair: 'cyber-spike', visor: true, halo: 'reel'
+  },
+  {
+    id: 'sunishang', faction: 'cinema', name: '苏霓裳', title: '千面影后',
+    weapon: '幻光棱镜双刃', ultName: '黄金帧杀', ultEn: 'PRISM FRAME EXECUTION',
+    baseHp: 980, baseAtk: 146, primary: '#C026D3', secondary: '#38BDF8', dark: '#3B0764',
+    style: 'daggers', hair: 'wave-bob', visor: false, halo: 'prism'
+  },
+  {
+    id: 'zerostar', faction: 'starlight', name: '零式星', title: '电音舞魁',
+    weapon: '霓虹声波电吉他', ultName: '星河绝杀', ultEn: 'SUPERNOVA RESONANCE',
+    baseHp: 1000, baseAtk: 144, primary: '#06B6D4', secondary: '#EC4899', dark: '#083344',
+    style: 'guitar', hair: 'cyber-spike', visor: true, halo: 'soundwave'
+  },
+  {
+    id: 'feiyin', faction: 'starlight', name: '绯音', title: '国潮歌姬',
+    weapon: '浮游霓虹琵琶', ultName: '天籁爆裂', ultEn: 'CYBER PIPA CRESCENDO',
+    baseHp: 990, baseAtk: 145, primary: '#0EA5E9', secondary: '#F472B6', dark: '#0C4A6E',
+    style: 'pipa', hair: 'twin-tails', visor: false, halo: 'soundwave'
+  },
+  {
+    id: 'luban', faction: 'omni', name: '鲁班零', title: '天工巧匠',
+    weapon: '机关浮游星轨仪', ultName: '万象归元', ultEn: 'OMNI MECHANISM SINGULARITY',
+    baseHp: 1040, baseAtk: 140, primary: '#10B981', secondary: '#FACC15', dark: '#022C22',
+    style: 'astrolabe', hair: 'goggles', visor: true, halo: 'gear'
+  },
+  {
+    id: 'qihuang', faction: 'omni', name: '岐黄', title: '百草医仙',
+    weapon: '翡翠灵葫 · 银针光轮', ultName: '太初生机', ultEn: 'EMERALD GENESIS PULSE',
+    baseHp: 1060, baseAtk: 138, primary: '#059669', secondary: '#6EE7B7', dark: '#064E3B',
+    style: 'gourd', hair: 'bun-ribbon', visor: false, halo: 'lotus'
+  }
+];
+
+let _svgUid = 0;
+
+function renderFighterSVG(char) {
+  const u = 'u' + (++_svgUid);
+  const p = char.primary;
+  const s = char.secondary;
+  const d = char.dark;
+
+  // Aura Halo Layer
+  let haloSVG = '';
+  if (char.halo === 'bagua' || char.halo === 'gear') {
+    haloSVG = `
+      <g opacity="0.82">
+        <circle cx="128" cy="122" r="82" fill="none" stroke="${p}" stroke-width="2.2" stroke-dasharray="16 6"/>
+        <circle cx="128" cy="122" r="66" fill="none" stroke="${s}" stroke-width="1.6" stroke-dasharray="5 9"/>
+        <polygon points="128,42 196,122 128,202 60,122" fill="none" stroke="${p}" stroke-width="1.5" opacity="0.65"/>
+        <polygon points="80,74 176,74 176,170 80,170" fill="none" stroke="${s}" stroke-width="1.2" opacity="0.5"/>
+      </g>`;
+  } else if (char.halo === 'soundwave' || char.halo === 'reel') {
+    haloSVG = `
+      <g opacity="0.85">
+        <circle cx="128" cy="122" r="82" fill="none" stroke="${p}" stroke-width="2.6" stroke-dasharray="30 10 8 10"/>
+        <circle cx="128" cy="122" r="60" fill="none" stroke="${s}" stroke-width="2" stroke-dasharray="6 10"/>
+        <path d="M44,122 Q86,66 128,122 T212,122" fill="none" stroke="${s}" stroke-width="2.4" opacity="0.8"/>
+      </g>`;
+  } else {
+    haloSVG = `
+      <g opacity="0.88">
+        <circle cx="128" cy="122" r="78" fill="none" stroke="${p}" stroke-width="2.4" stroke-dasharray="40 10"/>
+        <path d="M52,156 C30,92 78,40 128,40 C178,40 224,86 202,154" fill="none" stroke="${s}" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="128" cy="122" r="58" fill="url(#aura_${u})" opacity="0.5"/>
+      </g>`;
+  }
+
+  // Back Hair (behind face) & Front Bangs/Crown (above eyes)
+  let backHairSVG = '';
+  let frontHairSVG = '';
+  if (char.hair === 'long-flow') {
+    backHairSVG = `
+      <path d="M104,52 C74,78 52,118 36,154 C68,148 92,126 108,100 Z" fill="#111827" stroke="${p}" stroke-width="1.5"/>
+      <path d="M102,44 C112,26 146,26 156,48 L154,96 L102,96 Z" fill="#111827"/>`;
+    frontHairSVG = `
+      <path d="M102,58 C108,38 148,38 154,58 C144,50 136,52 128,60 C120,52 112,50 102,58 Z" fill="#0F172A" stroke="${p}" stroke-width="1.2"/>
+      <polygon points="118,36 128,14 138,36 128,44" fill="${s}" stroke="${p}" stroke-width="1.4"/>`;
+  } else if (char.hair === 'crown-plume') {
+    backHairSVG = `
+      <path d="M128,26 C104,4 68,12 46,38 C78,30 102,34 122,46 Z" fill="${p}" stroke="${s}" stroke-width="1.2"/>
+      <path d="M128,26 C152,4 186,10 208,36 C178,28 154,34 134,46 Z" fill="${s}" stroke="${p}" stroke-width="1.2"/>
+      <path d="M102,56 C106,32 150,32 154,56 L152,88 L104,88 Z" fill="#0F172A"/>`;
+    frontHairSVG = `
+      <polygon points="102,56 116,32 128,44 140,32 154,56 142,62 114,62" fill="${p}" stroke="${s}" stroke-width="1.8"/>`;
+  } else if (char.hair === 'taoist-crown') {
+    backHairSVG = `<path d="M102,56 C106,34 150,34 154,56 L150,90 L106,90 Z" fill="#1E293B"/>`;
+    frontHairSVG = `
+      <path d="M102,58 Q128,42 154,58 L148,48 Q128,36 108,48 Z" fill="#0F172A"/>
+      <rect x="114" y="24" width="28" height="24" rx="4" fill="${d}" stroke="${s}" stroke-width="1.8"/>
+      <circle cx="128" cy="36" r="6" fill="${p}" stroke="${s}" stroke-width="1.5"/>`;
+  } else if (char.hair === 'bun-ribbon' || char.hair === 'twin-tails') {
+    backHairSVG = `
+      <path d="M92,60 C66,94 52,128 38,164 C64,148 82,118 98,88 Z" fill="${p}" opacity="0.9"/>
+      <path d="M164,60 C186,94 200,126 212,160 C188,144 172,116 158,86 Z" fill="${s}" opacity="0.85"/>
+      <circle cx="96" cy="50" r="14" fill="#111827" stroke="${p}" stroke-width="2"/>
+      <circle cx="160" cy="50" r="14" fill="#111827" stroke="${p}" stroke-width="2"/>
+      <path d="M102,56 C106,34 150,34 154,56 L150,90 L106,90 Z" fill="#111827"/>`;
+    frontHairSVG = `
+      <path d="M102,60 C110,44 122,46 128,58 C134,46 146,44 154,60 C148,40 108,40 102,60 Z" fill="#0F172A"/>
+      <polygon points="116,42 128,28 140,42 128,48" fill="${s}" stroke="${p}" stroke-width="1.2"/>`;
+  } else if (char.hair === 'wave-bob') {
+    backHairSVG = `<path d="M96,60 C96,30 160,30 162,66 C166,96 154,116 142,118 L106,114 C94,104 92,82 96,60 Z" fill="#1E1B4B" stroke="${p}" stroke-width="1.5"/>`;
+    frontHairSVG = `<path d="M102,58 C114,42 138,40 154,58 C144,48 124,48 102,58 Z" fill="#312E81" stroke="${s}" stroke-width="1.3"/>`;
+  } else {
+    backHairSVG = `<path d="M96,64 L82,44 L108,42 L116,20 L134,38 L152,22 L154,44 L174,50 L158,72 L148,90 L106,90 Z" fill="#0F172A" stroke="${p}" stroke-width="1.6"/>`;
+    frontHairSVG = `<path d="M102,58 L118,44 L128,54 L138,44 L154,58 L146,44 L128,36 L110,44 Z" fill="#1E293B" stroke="${s}" stroke-width="1.6"/>`;
+  }
+
+  // Expressive Eyes / Cyber Visor (drawn ON TOP of skin face!)
+  const faceSVG = char.visor ? `
+    <path d="M106,66 L150,66 L145,80 L111,80 Z" fill="url(#visor_${u})" stroke="#FFFFFF" stroke-width="1.4"/>
+    <line x1="112" y1="73" x2="144" y2="73" stroke="#FFFFFF" stroke-width="2.2" opacity="0.95"/>
+    <path d="M122,88 Q128,91 134,88" fill="none" stroke="#9A6B52" stroke-width="1.8" stroke-linecap="round"/>
+  ` : `
+    <path d="M110,70 L123,72 L119,76 L112,75 Z" fill="#0F172A"/>
+    <circle cx="117" cy="73" r="2.2" fill="${p}"/>
+    <path d="M146,70 L133,72 L137,76 L144,75 Z" fill="#0F172A"/>
+    <circle cx="139" cy="73" r="2.2" fill="${p}"/>
+    <path d="M109,65 L124,67" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M147,65 L132,67" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M123,86 Q128,89 133,86" fill="none" stroke="#9A6B52" stroke-width="1.8" stroke-linecap="round"/>
+  `;
+
+  // Signature Weapon Layer
+  let weaponSVG = '';
+  switch (char.style) {
+    case 'sword':
+      weaponSVG = `
+        <g transform="rotate(-24 195 155)">
+          <polygon points="194,18 203,42 200,192 188,192 185,42" fill="url(#weap_${u})" stroke="#FFF" stroke-width="1.3"/>
+          <line x1="194" y1="28" x2="194" y2="188" stroke="#FFF" stroke-width="2" opacity="0.9"/>
+          <polygon points="172,192 216,192 205,204 183,204" fill="${p}" stroke="${s}" stroke-width="1.6"/>
+          <rect x="190" y="204" width="8" height="32" rx="2" fill="${d}" stroke="${s}" stroke-width="1.2"/>
+          <circle cx="194" cy="240" r="6" fill="${s}"/>
+        </g>`;
+      break;
+    case 'flute':
+      weaponSVG = `
+        <g>
+          <path d="M152,162 L238,108" stroke="url(#weap_${u})" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="176" cy="147" r="2.2" fill="#0B0D17"/><circle cx="192" cy="137" r="2.2" fill="#0B0D17"/><circle cx="208" cy="127" r="2.2" fill="#0B0D17"/>
+          <path d="M160,164 C188,186 218,178 238,148" fill="none" stroke="${s}" stroke-width="2.6" stroke-dasharray="6 4"/>
+          <rect x="42" y="136" width="24" height="74" rx="4" fill="${d}" stroke="${s}" stroke-width="2" transform="rotate(-12 54 172)"/>
+          <line x1="48" y1="148" x2="60" y2="148" stroke="${s}" stroke-width="2"/>
+          <line x1="48" y1="164" x2="60" y2="164" stroke="${p}" stroke-width="2"/>
+        </g>`;
+      break;
+    case 'halberd':
+      weaponSVG = `
+        <g transform="rotate(14 202 150)">
+          <line x1="200" y1="22" x2="200" y2="278" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round"/>
+          <polygon points="200,12 213,56 200,84 187,56" fill="url(#weap_${u})" stroke="#FFF" stroke-width="1.4"/>
+          <path d="M200,48 C238,52 248,86 220,110 C224,84 214,72 200,74 Z" fill="${p}" stroke="${s}" stroke-width="1.8"/>
+          <path d="M200,52 C172,62 168,86 184,104" fill="none" stroke="${s}" stroke-width="3"/>
+        </g>`;
+      break;
+    case 'fan':
+      weaponSVG = `
+        <g transform="translate(154, 126)">
+          <path d="M0,48 L48,-18 A66,66 0 0,1 86,38 Z" fill="url(#weap_${u})" stroke="${s}" stroke-width="2.2"/>
+          <line x1="0" y1="48" x2="58" y2="2" stroke="#FFF" stroke-width="1.3" opacity="0.75"/>
+          <line x1="0" y1="48" x2="72" y2="18" stroke="#FFF" stroke-width="1.3" opacity="0.75"/>
+          <circle cx="48" cy="24" r="10" fill="${d}" stroke="${s}" stroke-width="1.8"/>
+        </g>`;
+      break;
+    case 'filmblade':
+      weaponSVG = `
+        <g transform="rotate(-18 198 150)">
+          <polygon points="186,26 216,20 206,204 184,204" fill="url(#weap_${u})" stroke="${s}" stroke-width="1.8"/>
+          <rect x="190" y="42" width="10" height="12" fill="#0B0D17"/><rect x="190" y="68" width="10" height="12" fill="#0B0D17"/>
+          <rect x="189" y="94" width="10" height="12" fill="#0B0D17"/><rect x="188" y="120" width="10" height="12" fill="#0B0D17"/>
+          <rect x="187" y="146" width="10" height="12" fill="#0B0D17"/>
+          <rect x="182" y="204" width="26" height="10" fill="${s}"/>
+          <rect x="190" y="214" width="10" height="28" fill="${d}" stroke="${s}" stroke-width="1.2"/>
+        </g>`;
+      break;
+    case 'daggers':
+      weaponSVG = `
+        <g>
+          <polygon points="170,158 240,106 216,154 182,174" fill="url(#weap_${u})" stroke="#FFF" stroke-width="1.6"/>
+          <polygon points="86,162 20,118 44,162 76,176" fill="url(#weap_${u})" stroke="#FFF" stroke-width="1.6"/>
+          <circle cx="204" cy="142" r="5" fill="#FFF" opacity="0.85"/>
+          <circle cx="52" cy="148" r="5" fill="#FFF" opacity="0.85"/>
+        </g>`;
+      break;
+    case 'guitar':
+      weaponSVG = `
+        <g transform="rotate(-28 175 168)">
+          <polygon points="154,142 198,128 214,174 188,208 144,194" fill="url(#weap_${u})" stroke="${s}" stroke-width="2.2"/>
+          <rect x="172" y="34" width="10" height="104" fill="#1E293B" stroke="${s}" stroke-width="1.4"/>
+          <polygon points="166,22 188,28 182,42 170,40" fill="${s}"/>
+          <line x1="175" y1="38" x2="175" y2="188" stroke="#FFF" stroke-width="1" opacity="0.8"/>
+          <line x1="179" y1="38" x2="179" y2="188" stroke="#FFF" stroke-width="1" opacity="0.8"/>
+        </g>`;
+      break;
+    case 'pipa':
+      weaponSVG = `
+        <g transform="rotate(18 190 156)">
+          <ellipse cx="192" cy="172" rx="26" ry="38" fill="url(#weap_${u})" stroke="${s}" stroke-width="2.2"/>
+          <rect x="187" y="74" width="10" height="62" fill="${d}" stroke="${s}" stroke-width="1.5"/>
+          <circle cx="192" cy="172" r="10" fill="${d}" stroke="#FFF" stroke-width="1.5"/>
+          <line x1="190" y1="80" x2="190" y2="202" stroke="#FFF" stroke-width="1"/>
+          <line x1="194" y1="80" x2="194" y2="202" stroke="#FFF" stroke-width="1"/>
+        </g>`;
+      break;
+    case 'astrolabe':
+      weaponSVG = `
+        <g transform="translate(198, 146)">
+          <circle cx="0" cy="0" r="35" fill="none" stroke="${p}" stroke-width="3.2"/>
+          <ellipse cx="0" cy="0" rx="35" ry="13" fill="none" stroke="${s}" stroke-width="2" transform="rotate(32)"/>
+          <ellipse cx="0" cy="0" rx="35" ry="13" fill="none" stroke="${s}" stroke-width="2" transform="rotate(-32)"/>
+          <circle cx="0" cy="0" r="11" fill="url(#weap_${u})" stroke="#FFF" stroke-width="1.6"/>
+        </g>`;
+      break;
+    default:
+      weaponSVG = `
+        <g transform="translate(184, 134)">
+          <circle cx="12" cy="14" r="14" fill="url(#weap_${u})" stroke="${s}" stroke-width="2"/>
+          <circle cx="12" cy="44" r="22" fill="url(#weap_${u})" stroke="${s}" stroke-width="2"/>
+          <rect x="7" y="-4" width="10" height="8" rx="2" fill="${s}"/>
+          <path d="M12,26 Q34,26 42,4" fill="none" stroke="#6EE7B7" stroke-width="2.6" stroke-dasharray="4 3"/>
+        </g>`;
+  }
+
+  return `
+  <svg viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="aura_${u}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${s}" stop-opacity="0.9"/>
+        <stop offset="65%" stop-color="${p}" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="${p}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="cloak_${u}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${p}"/>
+        <stop offset="55%" stop-color="${d}"/>
+        <stop offset="100%" stop-color="#090D1A"/>
+      </linearGradient>
+      <linearGradient id="armor_${u}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1E293B"/>
+        <stop offset="55%" stop-color="${d}"/>
+        <stop offset="100%" stop-color="#0B0D17"/>
+      </linearGradient>
+      <linearGradient id="weap_${u}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="35%" stop-color="${s}"/>
+        <stop offset="100%" stop-color="${p}"/>
+      </linearGradient>
+      <linearGradient id="visor_${u}" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${p}"/>
+        <stop offset="50%" stop-color="${s}"/>
+        <stop offset="100%" stop-color="${p}"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Ground Shadow & Neon Platform Ring -->
+    <ellipse cx="128" cy="282" rx="74" ry="12" fill="rgba(0,0,0,0.72)"/>
+    <ellipse cx="128" cy="282" rx="62" ry="8" fill="none" stroke="${p}" stroke-width="2.2" opacity="0.85"/>
+
+    <!-- Background Halo & Ink Aura -->
+    ${haloSVG}
+    <path d="M36,210 C56,158 84,122 128,114 C172,106 206,154 218,220 C178,202 86,206 36,210 Z" fill="${p}" opacity="0.14"/>
+
+    <!-- Flowing Neo-Guochao Cloak & Scarf -->
+    <path d="M98,108 C60,126 32,178 20,236 C60,228 88,214 108,196 Z" fill="url(#cloak_${u})" stroke="${p}" stroke-width="1.6"/>
+    <path d="M158,108 C188,132 206,174 222,226 C190,218 164,206 146,188 Z" fill="url(#cloak_${u})" stroke="${s}" stroke-width="1.3" opacity="0.9"/>
+
+    <!-- Legs & Cyber Greaves -->
+    <path d="M104,196 L88,276 L112,276 L124,206 Z" fill="#0F172A" stroke="${p}" stroke-width="1.6"/>
+    <path d="M152,196 L168,276 L144,276 L132,206 Z" fill="#0F172A" stroke="${p}" stroke-width="1.6"/>
+    <polygon points="88,264 114,264 116,278 84,278" fill="${p}"/>
+    <polygon points="142,264 168,264 172,278 140,278" fill="${p}"/>
+
+    <!-- Torso Armor / Robe -->
+    <polygon points="94,112 162,112 152,202 104,202" fill="url(#armor_${u})" stroke="${s}" stroke-width="1.8"/>
+    <path d="M98,114 L152,186 L140,198 L94,132 Z" fill="${p}" opacity="0.9"/>
+    <rect x="98" y="182" width="60" height="13" rx="2" fill="${d}" stroke="${s}" stroke-width="1.6"/>
+    <polygon points="122,180 134,180 138,198 128,208 118,198" fill="${s}"/>
+
+    <!-- Combat Arms & Gauntlets -->
+    <path d="M92,120 L74,158 L92,166 L104,132 Z" fill="#0F172A" stroke="${p}" stroke-width="1.5"/>
+    <path d="M164,120 L186,154 L170,164 L154,132 Z" fill="#0F172A" stroke="${p}" stroke-width="1.5"/>
+    <polygon points="78,116 104,104 108,128 84,134" fill="${d}" stroke="${s}" stroke-width="1.8"/>
+    <polygon points="178,116 152,104 148,128 172,134" fill="${d}" stroke="${s}" stroke-width="1.8"/>
+
+    <!-- Back Hair -> Neck -> Skin Head -> Front Hair -> Face/Visor -->
+    ${backHairSVG}
+    <rect x="120" y="92" width="16" height="18" fill="#E5C0A0"/>
+    <path d="M106,62 C106,46 150,46 150,62 C150,82 140,96 128,98 C116,96 106,82 106,62 Z" fill="#F8DEC6" stroke="#D9A882" stroke-width="1"/>
+    ${frontHairSVG}
+    ${faceSVG}
+
+    <!-- Signature Weapon -->
+    ${weaponSVG}
+
+    <!-- Geometric Energy Crest (Symmetric, safe when mirrored) -->
+    <g transform="translate(34, 34)">
+      <polygon points="12,0 24,12 12,24 0,12" fill="${d}" stroke="${s}" stroke-width="1.8"/>
+      <polygon points="12,5 19,12 12,19 5,12" fill="${p}"/>
+    </g>
+  </svg>`;
+}
+
+// Procedural Arcade SFX Engine (Pure Web Audio API, Zero External Files)
+class ArcadeAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  playTone(freq, endFreq, duration, type = 'sawtooth', vol = 0.16, delay = 0) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  playNoise(duration = 0.14, vol = 0.18, highpass = 800, delay = 0) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const bufSize = Math.floor(this.ctx.sampleRate * duration);
+    const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(highpass, now);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start(now);
+  }
+
+  click() {
+    this.playTone(680, 960, 0.06, 'triangle', 0.12);
+  }
+
+  tick(urgent = false) {
+    this.playTone(urgent ? 980 : 540, urgent ? 780 : 480, 0.05, 'square', urgent ? 0.13 : 0.07);
+  }
+
+  slash() {
+    this.playNoise(0.11, 0.22, 1600);
+    this.playTone(920, 260, 0.12, 'sawtooth', 0.18);
+    this.playTone(1320, 1760, 0.09, 'triangle', 0.12, 0.04);
+  }
+
+  crit() {
+    this.playNoise(0.22, 0.3, 600);
+    this.playTone(180, 42, 0.28, 'sawtooth', 0.32);
+    this.playTone(1480, 520, 0.18, 'square', 0.16, 0.02);
+    this.playTone(880, 1760, 0.16, 'triangle', 0.14, 0.06);
+  }
+
+  guardBreak() {
+    this.playNoise(0.24, 0.28, 2200);
+    this.playTone(320, 95, 0.26, 'sawtooth', 0.22);
+    this.playTone(210, 75, 0.3, 'square', 0.16, 0.06);
+  }
+
+  heal() {
+    this.playTone(523, 659, 0.12, 'sine', 0.15, 0);
+    this.playTone(659, 784, 0.14, 'sine', 0.15, 0.08);
+    this.playTone(784, 1046, 0.2, 'triangle', 0.16, 0.16);
+  }
+
+  ultimate() {
+    // Charge sweep
+    this.playTone(220, 1280, 0.45, 'sawtooth', 0.22, 0);
+    this.playTone(330, 1560, 0.42, 'triangle', 0.18, 0.05);
+    // Impact explosion
+    this.playNoise(0.45, 0.34, 240, 0.45);
+    this.playTone(150, 32, 0.55, 'sawtooth', 0.36, 0.45);
+    this.playTone(880, 220, 0.35, 'square', 0.2, 0.48);
+  }
+
+  ko() {
+    this.playTone(160, 38, 0.5, 'sawtooth', 0.34, 0);
+    this.playNoise(0.35, 0.28, 300, 0);
+    // Victory fanfare chord
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      this.playTone(f, f * 1.01, 0.38, 'triangle', 0.15, 0.35 + idx * 0.09);
+    });
+  }
+}
+
+const sfx = new ArcadeAudio();
+
+// Dual-Canvas Neo-Guochao Stage Background & Combat VFX Engine
+class ArenaVFX {
+  constructor() {
+    this.bgCanvas = document.getElementById('bg-canvas');
+    this.vfxCanvas = document.getElementById('vfx-canvas');
+    this.bgCtx = this.bgCanvas.getContext('2d');
+    this.vfxCtx = this.vfxCanvas.getContext('2d');
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.time = 0;
+    this.hitStopUntil = 0;
+    this.embers = [];
+    this.particles = [];
+    this.slashes = [];
+    this.rings = [];
+    this.flashAlpha = 0;
+    this.flashColor = '#FFFFFF';
+    this.p1Color = '#F59E0B';
+    this.p2Color = '#06B6D4';
+    this.rafId = null;
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.initEmbers();
+  }
+
+  resize() {
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.bgCanvas.width = this.w;
+    this.bgCanvas.height = this.h;
+    this.vfxCanvas.width = this.w;
+    this.vfxCanvas.height = this.h;
+  }
+
+  setFactionColors(c1, c2) {
+    this.p1Color = c1 || '#F59E0B';
+    this.p2Color = c2 || '#06B6D4';
+  }
+
+  initEmbers() {
+    this.embers = [];
+    for (let i = 0; i < 48; i++) {
+      this.embers.push({
+        x: Math.random() * this.w,
+        y: Math.random() * this.h,
+        r: 1 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.35 - Math.random() * 0.85,
+        alpha: 0.25 + Math.random() * 0.65,
+        hue: Math.random() > 0.5 ? '#FDE047' : '#FB7185'
+      });
+    }
+  }
+
+  triggerHitStop(ms = 60) {
+    this.hitStopUntil = performance.now() + ms;
+  }
+
+  triggerScreenShake(intensity = 10, dir = 1) {
+    const shell = document.getElementById('arena-shell');
+    if (!shell) return;
+    let frame = 0;
+    const maxFrames = 8;
+    const step = () => {
+      if (frame >= maxFrames) {
+        shell.style.transform = '';
+        return;
+      }
+      const decay = 1 - frame / maxFrames;
+      const dx = (frame % 2 === 0 ? dir : -dir) * intensity * decay;
+      const dy = (Math.random() - 0.5) * intensity * decay;
+      shell.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      frame++;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  spawnHit(xRatio, yRatio, color = '#FDE047', heavy = false) {
+    const x = this.w * xRatio;
+    const y = this.h * yRatio;
+    const count = heavy ? 42 : 24;
+    // Slash arcs
+    const slashCount = heavy ? 3 : 1;
+    for (let i = 0; i < slashCount; i++) {
+      this.slashes.push({
+        x, y,
+        angle: -0.9 + Math.random() * 1.8,
+        len: (heavy ? 240 : 150) + Math.random() * 70,
+        width: heavy ? 10 : 6,
+        color,
+        life: 1
+      });
+    }
+    // Shockwave ring
+    this.rings.push({ x, y, r: 16, maxR: heavy ? 170 : 105, color, life: 1 });
+    // Sparks & Ink droplets
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (heavy ? 5 : 3) + Math.random() * (heavy ? 12 : 8);
+      this.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        r: (heavy ? 3 : 2) + Math.random() * 4.5,
+        color: i % 4 === 0 ? '#0B0D17' : (i % 3 === 0 ? '#FFFFFF' : color),
+        ink: i % 4 === 0,
+        life: 1,
+        decay: 0.022 + Math.random() * 0.025
+      });
+    }
+    this.flashColor = color;
+    this.flashAlpha = heavy ? 0.34 : 0.16;
+    this.triggerHitStop(heavy ? 65 : 45);
+  }
+
+  spawnHeal(xRatio, yRatio) {
+    const x = this.w * xRatio;
+    const y = this.h * yRatio;
+    this.rings.push({ x, y, r: 20, maxR: 110, color: '#10B981', life: 1 });
+    for (let i = 0; i < 20; i++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 90,
+        y: y + 40,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: -2.2 - Math.random() * 3.5,
+        r: 2.5 + Math.random() * 3.5,
+        color: i % 2 === 0 ? '#6EE7B7' : '#FEF08A',
+        ink: false,
+        life: 1,
+        decay: 0.02
+      });
+    }
+  }
+
+  drawBackground() {
+    const ctx = this.bgCtx;
+    const w = this.w, h = this.h;
+    ctx.clearRect(0, 0, w, h);
+
+    // Base Deep Xuan-Black Gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#070912');
+    bgGrad.addColorStop(0.55, '#0B0D17');
+    bgGrad.addColorStop(1, '#121528');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Dual Faction Sweeping Spotlights
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const sway = Math.sin(this.time * 0.008) * 90;
+
+    const beam1 = ctx.createRadialGradient(w * 0.18 + sway, h * 0.05, 10, w * 0.25, h * 0.45, w * 0.48);
+    beam1.addColorStop(0, this.hexAlpha(this.p1Color, 0.22));
+    beam1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = beam1;
+    ctx.fillRect(0, 0, w, h);
+
+    const beam2 = ctx.createRadialGradient(w * 0.82 - sway, h * 0.05, 10, w * 0.75, h * 0.45, w * 0.48);
+    beam2.addColorStop(0, this.hexAlpha(this.p2Color, 0.2));
+    beam2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = beam2;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
+    // Cyber-Ink Perspective Grid Floor
+    const horizon = h * 0.62;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.13)';
+    ctx.lineWidth = 1;
+    const gridScroll = (this.time * 0.6) % 42;
+    for (let i = 0; i < 12; i++) {
+      const t = (i * 42 + gridScroll) / (12 * 42);
+      const y = horizon + Math.pow(t, 1.85) * (h - horizon);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+    const cx = w * 0.5;
+    for (let i = -8; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 26, horizon);
+      ctx.lineTo(cx + i * 195, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Floating Embers & Ink Flecks
+    for (const e of this.embers) {
+      e.x += e.vx + Math.sin(this.time * 0.015 + e.y * 0.02) * 0.22;
+      e.y += e.vy;
+      if (e.y < -10) { e.y = h + 10; e.x = Math.random() * w; }
+      if (e.x < -10) e.x = w + 10;
+      if (e.x > w + 10) e.x = -10;
+      ctx.save();
+      ctx.globalAlpha = e.alpha;
+      ctx.fillStyle = e.hue;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  drawVFX() {
+    const ctx = this.vfxCtx;
+    ctx.clearRect(0, 0, this.w, this.h);
+
+    if (this.flashAlpha > 0.005) {
+      ctx.save();
+      ctx.fillStyle = this.hexAlpha(this.flashColor, this.flashAlpha);
+      ctx.fillRect(0, 0, this.w, this.h);
+      ctx.restore();
+      this.flashAlpha *= 0.84;
+    }
+
+    // Rings
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const rg = this.rings[i];
+      rg.r += (rg.maxR - rg.r) * 0.22;
+      rg.life -= 0.055;
+      if (rg.life <= 0) { this.rings.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = rg.life;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 4 * rg.life;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Slashes
+    for (let i = this.slashes.length - 1; i >= 0; i--) {
+      const sl = this.slashes[i];
+      sl.life -= 0.075;
+      if (sl.life <= 0) { this.slashes.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(sl.x, sl.y);
+      ctx.rotate(sl.angle);
+      ctx.globalAlpha = sl.life;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.shadowColor = sl.color;
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = sl.width * sl.life;
+      ctx.beginPath();
+      ctx.moveTo(-sl.len * 0.5, 0);
+      ctx.quadraticCurveTo(0, -24 * sl.life, sl.len * 0.5, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const pt = this.particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.vy += pt.ink ? 0.14 : 0.22;
+      pt.vx *= 0.96;
+      pt.life -= pt.decay;
+      if (pt.life <= 0) { this.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = pt.life;
+      ctx.fillStyle = pt.color;
+      if (pt.ink) {
+        ctx.strokeStyle = this.p1Color;
+        ctx.lineWidth = 1;
+      }
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r * pt.life, 0, Math.PI * 2);
+      ctx.fill();
+      if (pt.ink) ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  hexAlpha(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.substring(0, 2), 16) || 245;
+    const g = parseInt(h.substring(2, 4), 16) || 158;
+    const b = parseInt(h.substring(4, 6), 16) || 11;
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  start() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    const loop = (now) => {
+      this.rafId = requestAnimationFrame(loop);
+      if (now < this.hitStopUntil) return; // 60ms Hit-Stop freeze!
+      this.time++;
+      this.drawBackground();
+      this.drawVFX();
+    };
+    this.rafId = requestAnimationFrame(loop);
+  }
+}
+
+// Omni Arena Core Game Engine & UI Controller
+const STORAGE_KEYS = {
+  questions: 'omni_arena_custom_questions_v1',
+  enabledCats: 'omni_arena_enabled_cats_v1',
+  records: 'omni_arena_gauntlet_records_v1'
+};
+
+const DIFF_CONFIG = {
+  bronze: { name: '青铜', minMs: 4800, maxMs: 7800, acc: 0.62, hpMult: 0.92 },
+  master: { name: '宗师', minMs: 3000, maxMs: 5400, acc: 0.78, hpMult: 1.05 },
+  wargod: { name: '战神', minMs: 1850, maxMs: 3700, acc: 0.90, hpMult: 1.18 }
+};
+
+const P1_KEYS = ['a', 's', 'd', 'f'];
+const P2_KEYS = ['j', 'k', 'l', ';'];
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+let vfx = null;
+
+const state = {
+  screen: 'title', // title | select | ban | battle | result
+  mode: 'gauntlet', // gauntlet | quick | 2p
+  difficulty: 'master',
+  p1CharId: 'libai',
+  p2CharId: 'xiangyu',
+  selectingSlot: 1, // 1 or 2 for 2p/quick
+  gauntletStage: 1,
+  gauntletQueue: [],
+  bannedCats: [],
+  banTurn: 1, // 1 = P1, 2 = P2/AI
+
+  // Question Bank
+  questions: [],
+  enabledCats: { poetry: true, history: true, cinema: true, starlight: true, omni: true },
+  records: { bestStage: 0, clears: { bronze: 0, master: 0, wargod: 0 } },
+
+  // Battle Runtime
+  battle: null
+};
+
+function safeGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeSet(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function getChar(id) {
+  return CHARACTERS.find(c => c.id === id) || CHARACTERS[0];
+}
+
+function loadPersistentData() {
+  const savedQ = safeGet(STORAGE_KEYS.questions, null);
+  state.questions = Array.isArray(savedQ) && savedQ.length > 0 ? savedQ : BUILTIN_QUESTIONS.slice();
+  const savedCats = safeGet(STORAGE_KEYS.enabledCats, null);
+  if (savedCats) state.enabledCats = Object.assign(state.enabledCats, savedCats);
+  const savedRec = safeGet(STORAGE_KEYS.records, null);
+  if (savedRec) state.records = Object.assign(state.records, savedRec);
+}
+
+function switchScreen(name) {
+  clearBattleTimers();
+  state.screen = name;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + name);
+  if (target) target.classList.add('active');
+  if (name === 'title') renderTitle();
+  if (name === 'select') renderSelect();
+  if (name === 'ban') renderBan();
+}
+
+function clearBattleTimers() {
+  if (!state.battle) return;
+  if (state.battle.timerId) clearInterval(state.battle.timerId);
+  if (state.battle.aiTimeout) clearTimeout(state.battle.aiTimeout);
+  if (state.battle.nextTimeout) clearTimeout(state.battle.nextTimeout);
+}
+
+// ================= TITLE SCREEN =================
+function renderTitle() {
+  const rec = state.records;
+  const recEl = document.getElementById('record-strip');
+  recEl.innerHTML = `
+    <span>擂台战绩：</span>
+    <span class="record-pill">最高闯关 ${rec.bestStage}/5 关</span>
+    <span class="record-pill">青铜通关 ${rec.clears.bronze || 0}</span>
+    <span class="record-pill">宗师通关 ${rec.clears.master || 0}</span>
+    <span class="record-pill">战神通关 ${rec.clears.wargod || 0}</span>
+    <span class="record-pill">当前题库 ${state.questions.length} 题</span>
+  `;
+
+  const c1 = getChar('libai');
+  const c2 = getChar('xiangyu');
+  document.getElementById('showcase-p1').innerHTML = renderFighterSVG(c1);
+  document.getElementById('showcase-p2').innerHTML = renderFighterSVG(c2);
+  vfx.setFactionColors(c1.primary, c2.primary);
+}
+
+function startMode(mode) {
+  sfx.click();
+  state.mode = mode;
+  state.selectingSlot = 1;
+  if (mode === 'gauntlet') {
+    state.gauntletStage = 1;
+  }
+  switchScreen('select');
+}
+
+// ================= CHARACTER SELECT =================
+function renderSelect() {
+  const modeLabels = {
+    gauntlet: '单人闯关 · 5关车轮擂台赛',
+    quick: '人机快速对战 (PvE)',
+    '2p': '双人同屏 PK (Local 2P)'
+  };
+  document.getElementById('select-mode-title').textContent = modeLabels[state.mode];
+
+  const slotHint = document.getElementById('select-slot-hint');
+  if (state.mode === 'gauntlet') {
+    slotHint.textContent = '选择你的出战角色与 AI 难度，挑战五大阵营 5 关车轮战！';
+  } else {
+    slotHint.textContent = state.selectingSlot === 1
+      ? '当前正在选择：P1 左侧选手（点击角色锁定）'
+      : '当前正在选择：P2 右侧选手（点击角色锁定）';
+  }
+
+  const grid = document.getElementById('roster-grid');
+  grid.innerHTML = CHARACTERS.map(c => {
+    const f = FACTIONS[c.faction];
+    const isP1 = state.p1CharId === c.id;
+    const isP2 = state.mode !== 'gauntlet' && state.p2CharId === c.id;
+    return `
+      <div class="char-card ${isP1 ? 'selected-p1' : ''} ${isP2 ? 'selected-p2' : ''}"
+           style="--fc:${f.color}" data-char-id="${c.id}">
+        ${isP1 ? '<span class="badge-p badge-p1">P1</span>' : ''}
+        ${isP2 ? '<span class="badge-p badge-p2">P2</span>' : ''}
+        <div class="char-thumb">${renderFighterSVG(c)}</div>
+        <div class="char-name">${c.name}</div>
+        <div class="char-title">${f.name} · ${c.title}</div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.char-card').forEach(card => {
+    card.addEventListener('click', () => {
+      sfx.click();
+      const id = card.getAttribute('data-char-id');
+      if (state.mode === 'gauntlet') {
+        state.p1CharId = id;
+      } else {
+        if (state.selectingSlot === 1) {
+          state.p1CharId = id;
+          state.selectingSlot = 2;
+        } else {
+          state.p2CharId = id;
+          state.selectingSlot = 1;
+        }
+      }
+      renderSelect();
+    });
+  });
+
+  const activeChar = getChar(state.selectingSlot === 2 && state.mode !== 'gauntlet' ? state.p2CharId : state.p1CharId);
+  const f = FACTIONS[activeChar.faction];
+  const maxHp = activeChar.faction === 'history' ? Math.round(activeChar.baseHp * 1.15) : activeChar.baseHp;
+  document.getElementById('preview-svg').innerHTML = renderFighterSVG(activeChar);
+  document.getElementById('preview-name').textContent = `${activeChar.title} · ${activeChar.name}`;
+  document.getElementById('preview-faction').innerHTML = `<span style="color:${f.color};font-weight:900">${f.name}（${f.archetype}）</span>`;
+  document.getElementById('preview-stats').innerHTML = `
+    <div class="stat-row"><span>专属法器</span><strong>${activeChar.weapon}</strong></div>
+    <div class="stat-row"><span>3连击必杀</span><strong>「${activeChar.ultName}」</strong></div>
+    <div class="stat-row"><span>基础生命 / 攻击</span><strong>${maxHp} HP / ${activeChar.baseAtk} ATK</strong></div>
+    <div class="stat-row"><span>阵营被动</span><strong style="color:${f.glow}">${f.passive}</strong></div>
+  `;
+
+  const diffWrap = document.getElementById('diff-wrap');
+  diffWrap.style.display = state.mode === '2p' ? 'none' : 'block';
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-diff') === state.difficulty);
+  });
+
+  const slotSwitchWrap = document.getElementById('slot-switch-wrap');
+  slotSwitchWrap.style.display = state.mode === 'gauntlet' ? 'none' : 'flex';
+  document.getElementById('btn-slot-p1').classList.toggle('primary', state.selectingSlot === 1);
+  document.getElementById('btn-slot-p2').classList.toggle('cyan', state.selectingSlot === 2);
+
+  vfx.setFactionColors(getChar(state.p1CharId).primary, getChar(state.p2CharId).primary);
+}
+
+function proceedToBan() {
+  sfx.click();
+  if (state.mode === 'gauntlet') {
+    // Build 5-stage opponent queue across all 5 factions
+    const factions = ['poetry', 'history', 'cinema', 'starlight', 'omni'];
+    state.gauntletQueue = factions.map(fid => {
+      const pool = CHARACTERS.filter(c => c.faction === fid && c.id !== state.p1CharId);
+      return pool[Math.floor(Math.random() * pool.length)].id;
+    });
+    state.gauntletStage = 1;
+    state.p2CharId = state.gauntletQueue[0];
+  }
+  state.bannedCats = [];
+  state.banTurn = 1;
+  switchScreen('ban');
+}
+
+// ================= BAN / PICK =================
+function renderBan() {
+  const hint = document.getElementById('ban-turn-hint');
+  if (state.bannedCats.length >= 2) {
+    hint.textContent = '禁选完成！即将进入万象擂台……';
+  } else if (state.banTurn === 1) {
+    hint.innerHTML = '请 <strong style="color:#FDE047">P1</strong> 选择 1 个要禁用的不擅长品类（或直接跳过）';
+  } else {
+    hint.innerHTML = state.mode === '2p'
+      ? '请 <strong style="color:#38BDF8">P2</strong> 选择 1 个要禁用的品类'
+      : 'AI 对手正在思考禁用策略……';
+  }
+
+  const grid = document.getElementById('ban-grid');
+  grid.innerHTML = Object.values(FACTIONS).map(f => {
+    const isBanned = state.bannedCats.includes(f.id);
+    const cnt = state.questions.filter(q => q.category === f.id).length;
+    return `
+      <div class="ban-card ${isBanned ? 'banned' : ''}" style="--fc:${f.color}" data-ban-cat="${f.id}">
+        <div style="font-size:26px;font-weight:900;color:${f.color};margin-bottom:4px">${f.seal}</div>
+        <div style="font-size:15px;font-weight:900;color:#FFF">${f.name}</div>
+        <div style="font-size:11px;color:#94A3B8;margin-top:4px">${f.short}</div>
+        <div style="font-size:11px;color:${f.glow};margin-top:6px">${cnt} 题</div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.ban-card:not(.banned)').forEach(card => {
+    card.addEventListener('click', () => {
+      if (state.bannedCats.length >= 2) return;
+      if (state.banTurn === 2 && state.mode !== '2p') return;
+      sfx.guardBreak();
+      const cid = card.getAttribute('data-ban-cat');
+      state.bannedCats.push(cid);
+      if (state.banTurn === 1) {
+        state.banTurn = 2;
+        renderBan();
+        if (state.mode !== '2p') {
+          setTimeout(() => {
+            const p2Char = getChar(state.p2CharId);
+            const candidates = Object.keys(FACTIONS).filter(k => !state.bannedCats.includes(k) && k !== p2Char.faction);
+            const aiPick = candidates[Math.floor(Math.random() * candidates.length)];
+            if (aiPick) state.bannedCats.push(aiPick);
+            sfx.guardBreak();
+            renderBan();
+            setTimeout(() => startBattle(), 650);
+          }, 550);
+        }
+      } else {
+        renderBan();
+        setTimeout(() => startBattle(), 550);
+      }
+    });
+  });
+}
+
+function skipBanAndStart() {
+  sfx.click();
+  state.bannedCats = [];
+  startBattle();
+}
+
+// ================= BATTLE ENGINE =================
+function createFighterState(charId, isAI) {
+  const ch = getChar(charId);
+  let maxHp = ch.faction === 'history' ? Math.round(ch.baseHp * 1.15) : ch.baseHp;
+  if (isAI && state.mode !== '2p') {
+    const mult = DIFF_CONFIG[state.difficulty].hpMult * (state.mode === 'gauntlet' ? (0.9 + state.gauntletStage * 0.06) : 1);
+    maxHp = Math.round(maxHp * mult);
+  }
+  return {
+    char: ch,
+    maxHp,
+    hp: maxHp,
+    shield: 0,
+    ex: 0,
+    combo: 0,
+    maxCombo: 0,
+    correctCount: 0,
+    totalAttempts: 0,
+    totalDmg: 0,
+    reactionTimes: [],
+    stunned: false
+  };
+}
+
+function buildQuestionPool() {
+  let pool = state.questions.filter(q => state.enabledCats[q.category] && !state.bannedCats.includes(q.category));
+  if (pool.length < 8) {
+    pool = state.questions.filter(q => !state.bannedCats.includes(q.category));
+  }
+  if (pool.length < 4) pool = state.questions.slice();
+  // Shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool;
+}
+
+function startBattle() {
+  const p1 = createFighterState(state.p1CharId, false);
+  const p2 = createFighterState(state.p2CharId, state.mode !== '2p');
+  state.battle = {
+    p1, p2,
+    pool: buildQuestionPool(),
+    poolIdx: 0,
+    round: 0,
+    currentQ: null,
+    roundStartMs: 0,
+    timeLeft: 15,
+    roundResolved: false,
+    timerId: null,
+    aiTimeout: null,
+    nextTimeout: null,
+    logs: [],
+    finished: false
+  };
+
+  vfx.setFactionColors(p1.char.primary, p2.char.primary);
+  switchScreen('battle');
+  renderBattleStatic();
+  updateHUD();
+  nextRound();
+}
+
+function renderBattleStatic() {
+  const b = state.battle;
+  const f1 = FACTIONS[b.p1.char.faction];
+  const f2 = FACTIONS[b.p2.char.faction];
+
+  document.getElementById('hud-p1-name').innerHTML = `
+    <span class="faction-seal-sm" style="--fc:${f1.color}">${f1.seal}</span>
+    <span>${b.p1.char.name}</span>
+    <span style="font-size:11px;color:${f1.glow}">(${f1.archetype})</span>
+  `;
+  document.getElementById('hud-p2-name').innerHTML = `
+    <span class="faction-seal-sm" style="--fc:${f2.color}">${f2.seal}</span>
+    <span>${b.p2.char.name}${state.mode === '2p' ? '' : ' [AI]'}</span>
+    <span style="font-size:11px;color:${f2.glow}">(${f2.archetype})</span>
+  `;
+
+  document.getElementById('stage-p1-art').innerHTML = renderFighterSVG(b.p1.char);
+  document.getElementById('stage-p2-art').innerHTML = renderFighterSVG(b.p2.char);
+  setFighterAnim(1, 'idle');
+  setFighterAnim(2, 'idle');
+}
+
+function setFighterAnim(side, anim) {
+  const b = state.battle;
+  const el = document.getElementById(side === 1 ? 'stage-p1' : 'stage-p2');
+  if (!el) return;
+  el.classList.remove('state-idle', 'state-attack', 'state-ultimate', 'state-hit', 'state-victory', 'state-ko');
+  el.classList.add('state-' + anim);
+  if (b) {
+    const f = side === 1 ? b.p1 : b.p2;
+    el.classList.toggle('state-lowhp', f.hp > 0 && f.hp / f.maxHp <= 0.3);
+  }
+}
+
+function updateHUD() {
+  const b = state.battle;
+  if (!b) return;
+  [1, 2].forEach(side => {
+    const f = side === 1 ? b.p1 : b.p2;
+    const pct = Math.max(0, (f.hp / f.maxHp) * 100);
+    const shPct = Math.min(100, (f.shield / f.maxHp) * 100);
+    document.getElementById(`hp-fill-${side}`).style.width = pct + '%';
+    document.getElementById(`hp-ghost-${side}`).style.width = pct + '%';
+    document.getElementById(`hp-shield-${side}`).style.width = shPct + '%';
+    document.getElementById(`hp-num-${side}`).textContent = `${Math.ceil(f.hp)} / ${f.maxHp}` + (f.shield > 0 ? ` (+${f.shield}盾)` : '');
+
+    const slotsEl = document.getElementById(`ex-slots-${side}`);
+    slotsEl.classList.toggle('max-ready', f.ex >= 3);
+    slotsEl.querySelectorAll('.ex-slot').forEach((sl, idx) => {
+      sl.classList.toggle('filled', idx < f.ex);
+    });
+
+    const comboEl = document.getElementById(`combo-${side}`);
+    if (f.combo >= 2) {
+      comboEl.textContent = `${f.combo} COMBO!`;
+      comboEl.classList.remove('show');
+      void comboEl.offsetWidth;
+      comboEl.classList.add('show');
+    } else {
+      comboEl.classList.remove('show');
+    }
+
+    const stEl = document.getElementById(`status-${side}`);
+    const pills = [];
+    if (f.stunned) pills.push('<span class="st-pill stun">破防硬直</span>');
+    if (f.shield > 0) pills.push(`<span class="st-pill shield">护盾 ${f.shield}</span>`);
+    if (f.hp > 0 && f.hp / f.maxHp <= 0.3) pills.push('<span class="st-pill rage">残血爆气</span>');
+    if (f.ex >= 3) pills.push('<span class="st-pill" style="border-color:#FDE047;color:#FDE047">大招就绪</span>');
+    stEl.innerHTML = pills.join('');
+  });
+
+  const stageLabel = state.mode === 'gauntlet' ? `第 ${state.gauntletStage}/5 关 · R${b.round}` : `ROUND ${b.round}`;
+  document.getElementById('round-pill').textContent = stageLabel;
+}
+
+function spawnFloatText(side, text, color = '#FDE047', size = 26) {
+  const layer = document.getElementById('float-layer');
+  if (!layer) return;
+  const el = document.createElement('div');
+  el.className = 'float-dmg';
+  el.textContent = text;
+  el.style.left = side === 1 ? '22%' : '78%';
+  el.style.top = (28 + Math.random() * 18) + '%';
+  el.style.color = color;
+  el.style.fontSize = size + 'px';
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 980);
+}
+
+function triggerUltCutin(attackerSide, char, callback) {
+  const ov = document.getElementById('ult-overlay');
+  const band = document.getElementById('ult-band');
+  band.style.setProperty('--ult-color', char.primary);
+  document.getElementById('ult-portrait').innerHTML = renderFighterSVG(char);
+  document.getElementById('ult-sub').textContent = `${attackerSide === 1 ? 'P1' : 'P2'} ULTIMATE · ${char.ultEn}`;
+  document.getElementById('ult-name').textContent = `「${char.ultName}」`;
+  ov.classList.add('active');
+  // Restart band animation
+  band.style.animation = 'none';
+  void band.offsetWidth;
+  band.style.animation = '';
+  sfx.ultimate();
+  setTimeout(() => {
+    ov.classList.remove('active');
+    if (callback) callback();
+  }, 850);
+}
+
+function nextRound() {
+  const b = state.battle;
+  if (!b || b.finished) return;
+  clearBattleTimers();
+
+  b.round++;
+  b.roundResolved = false;
+  b.p1.stunned = false;
+  b.p2.stunned = false;
+
+  if (b.poolIdx >= b.pool.length) {
+    b.pool = buildQuestionPool();
+    b.poolIdx = 0;
+  }
+  b.currentQ = b.pool[b.poolIdx++];
+  b.timeLeft = 15;
+  b.roundStartMs = performance.now();
+
+  setFighterAnim(1, 'idle');
+  setFighterAnim(2, 'idle');
+  updateHUD();
+  renderQuestionDeck();
+
+  const timerEl = document.getElementById('timer-diamond');
+  timerEl.textContent = b.timeLeft;
+  timerEl.classList.remove('urgent');
+
+  b.timerId = setInterval(() => {
+    if (b.roundResolved || b.finished) return;
+    b.timeLeft--;
+    timerEl.textContent = Math.max(0, b.timeLeft);
+    if (b.timeLeft <= 4 && b.timeLeft > 0) {
+      timerEl.classList.add('urgent');
+      sfx.tick(true);
+    } else if (b.timeLeft > 4) {
+      sfx.tick(false);
+    }
+    if (b.timeLeft <= 0) {
+      clearInterval(b.timerId);
+      handleTimeout();
+    }
+  }, 1000);
+
+  // Schedule AI in PvE
+  if (state.mode !== '2p') {
+    const cfg = DIFF_CONFIG[state.difficulty];
+    // Cinema passive gives P1 slight edge (delays AI slightly when P1 has combo)
+    const p1SpeedEdge = b.p1.char.faction === 'cinema' && b.p1.combo > 0 ? 550 : 0;
+    const delay = cfg.minMs + Math.random() * (cfg.maxMs - cfg.minMs) + p1SpeedEdge;
+    b.aiTimeout = setTimeout(() => {
+      if (b.roundResolved || b.finished || b.p2.stunned) return;
+      const aiCorrect = Math.random() < cfg.acc;
+      let pick = b.currentQ.answer;
+      if (!aiCorrect) {
+        const wrongs = [0, 1, 2, 3].filter(i => i !== b.currentQ.answer);
+        pick = wrongs[Math.floor(Math.random() * wrongs.length)];
+      }
+      submitAnswer(2, pick);
+    }, delay);
+  }
+}
+
+function renderQuestionDeck() {
+  const b = state.battle;
+  const q = b.currentQ;
+  const f = FACTIONS[q.category] || FACTIONS.omni;
+  const stars = '★'.repeat(q.difficulty || 1) + '☆'.repeat(3 - (q.difficulty || 1));
+
+  document.getElementById('q-cat-tag').textContent = `${f.name} · ${f.seal}`;
+  document.getElementById('q-cat-tag').style.setProperty('--fc', f.color);
+  document.getElementById('q-diff').textContent = `难度 ${stars}`;
+  document.getElementById('q-text').textContent = q.question;
+
+  const imgWrap = document.getElementById('q-img-wrap');
+  if (q.type === 'image' && q.imageUrl) {
+    imgWrap.style.display = 'block';
+    imgWrap.innerHTML = `<img src="${q.imageUrl}" alt="题目配图" onerror="this.parentElement.style.display='none'"/>`;
+  } else {
+    imgWrap.style.display = 'none';
+    imgWrap.innerHTML = '';
+  }
+
+  const fb = document.getElementById('feedback-banner');
+  fb.classList.remove('show');
+  fb.textContent = '';
+
+  const optsWrap = document.getElementById('options-container');
+  if (state.mode === '2p') {
+    optsWrap.innerHTML = `
+      <div class="opts-2p-wrap">
+        <div class="opts-2p-col p1-col">
+          <div class="opts-2p-head">
+            <span style="color:#FDE047">P1 · ${b.p1.char.name}</span>
+            <span>按键 A / S / D / F</span>
+          </div>
+          <div class="opts-2p-grid" id="opts-p1">
+            ${q.options.map((opt, idx) => `
+              <button class="opt-btn" data-side="1" data-idx="${idx}">
+                <span class="keycap">${P1_KEYS[idx].toUpperCase()}</span>
+                <span>${opt}</span>
+              </button>`).join('')}
+          </div>
+        </div>
+        <div class="opts-2p-col p2-col">
+          <div class="opts-2p-head">
+            <span style="color:#38BDF8">P2 · ${b.p2.char.name}</span>
+            <span>按键 J / K / L / ;</span>
+          </div>
+          <div class="opts-2p-grid" id="opts-p2">
+            ${q.options.map((opt, idx) => `
+              <button class="opt-btn" data-side="2" data-idx="${idx}">
+                <span class="keycap">${P2_KEYS[idx].toUpperCase()}</span>
+                <span>${opt}</span>
+              </button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  } else {
+    optsWrap.innerHTML = `
+      <div class="opts-pve" id="opts-p1">
+        ${q.options.map((opt, idx) => `
+          <button class="opt-btn" data-side="1" data-idx="${idx}">
+            <span class="keycap">${P1_KEYS[idx].toUpperCase()}</span>
+            <span>${LETTERS[idx]}. ${opt}</span>
+          </button>`).join('')}
+      </div>`;
+  }
+
+  optsWrap.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const side = parseInt(btn.getAttribute('data-side'), 10);
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      submitAnswer(side, idx);
+    });
+  });
+}
+
+function submitAnswer(side, optIdx) {
+  const b = state.battle;
+  if (!b || b.roundResolved || b.finished) return;
+  const actor = side === 1 ? b.p1 : b.p2;
+  const foe = side === 1 ? b.p2 : b.p1;
+  const foeSide = side === 1 ? 2 : 1;
+  if (actor.stunned) return;
+
+  const reactSec = Math.max(0.2, (performance.now() - b.roundStartMs) / 1000);
+  actor.totalAttempts++;
+  actor.reactionTimes.push(reactSec);
+
+  const q = b.currentQ;
+  const isCorrect = optIdx === q.answer;
+
+  if (isCorrect) {
+    b.roundResolved = true;
+    clearBattleTimers();
+    highlightOptions(side, optIdx, q.answer);
+
+    actor.correctCount++;
+    actor.combo++;
+    if (actor.combo > actor.maxCombo) actor.maxCombo = actor.combo;
+
+    // EX Gauge Charge (+1 normal; Starlight passive: 2-combo gives +1 bonus EX)
+    let exGain = 1;
+    if (actor.char.faction === 'starlight' && actor.combo === 2) exGain = 2;
+    actor.ex = Math.min(3, actor.ex + exGain);
+
+    // Check Ultimate Trigger (3-combo or EX full 3/3)
+    const isUlt = actor.combo >= 3 || actor.ex >= 3;
+    const isCrit = !isUlt && (reactSec < 3.6 || actor.combo >= 2);
+
+    // Compute Damage
+    const speedBonus = Math.max(0, (15 - reactSec) * 4);
+    let dmg = actor.char.baseAtk + speedBonus + actor.combo * 16;
+    if (actor.char.faction === 'poetry' && actor.combo >= 2) {
+      dmg *= 1.2; // 诗词阁：连击伤害 +20%
+    }
+    if (foe.stunned) dmg *= 1.25; // Punish Guard-Broken opponent!
+    if (isCrit) dmg *= 1.25;
+    if (isUlt) dmg *= 1.95;
+    dmg = Math.round(dmg);
+
+    // Cinema Passive: Shield on correct answer
+    if (actor.char.faction === 'cinema') {
+      actor.shield = Math.min(180, actor.shield + 45);
+      spawnFloatText(side, '+45 影幕护盾', '#E879F9', 18);
+    }
+
+    // Omni Passive: Every 3 cumulative correct answers heals 10% Max HP
+    if (actor.char.faction === 'omni' && actor.correctCount % 3 === 0) {
+      const heal = Math.round(actor.maxHp * 0.1);
+      actor.hp = Math.min(actor.maxHp, actor.hp + heal);
+      sfx.heal();
+      vfx.spawnHeal(side === 1 ? 0.22 : 0.78, 0.44);
+      spawnFloatText(side, `+${heal} 回血`, '#34D399', 22);
+    }
+
+    b.logs.push({
+      q, picked: optIdx, actorSide: side, correct: true
+    });
+
+    const executeStrike = () => {
+      if (isUlt) actor.ex = 0;
+      applyDamage(side, foeSide, dmg, isUlt, isCrit);
+      showRoundFeedback(q, `${side === 1 ? 'P1 ' : 'P2 '}${actor.char.name} ${isUlt ? '释放必杀「' + actor.char.ultName + '」' : '抢答命中'}！造成 ${dmg} 点伤害。`);
+      if (!checkMatchEnd()) {
+        b.nextTimeout = setTimeout(() => nextRound(), 1650);
+      }
+    };
+
+    if (isUlt) {
+      setFighterAnim(side, 'ultimate');
+      triggerUltCutin(side, actor.char, executeStrike);
+    } else {
+      executeStrike();
+    }
+  } else {
+    // Wrong answer -> Guard Break!
+    actor.combo = 0;
+    actor.stunned = true;
+    sfx.guardBreak();
+    setFighterAnim(side, 'hit');
+    vfx.spawnHit(side === 1 ? 0.22 : 0.78, 0.44, '#EF4444', false);
+    vfx.triggerScreenShake(9, side === 1 ? -1 : 1);
+
+    // Recoil damage (History passive halves recoil!)
+    let recoil = 70;
+    if (actor.char.faction === 'history') recoil = Math.round(recoil * 0.5);
+    actor.hp = Math.max(0, actor.hp - recoil);
+    spawnFloatText(side, `破防! -${recoil}`, '#F87171', 22);
+
+    // Opponent gains +1 EX energy on enemy guard break
+    foe.ex = Math.min(3, foe.ex + 1);
+    spawnFloatText(foeSide, '+1 EX 蓄能', '#38BDF8', 17);
+
+    // Mark wrong button on actor's side & disable their panel
+    document.querySelectorAll(`.opt-btn[data-side="${side}"]`).forEach(btn => {
+      btn.disabled = true;
+      if (parseInt(btn.getAttribute('data-idx'), 10) === optIdx) btn.classList.add('wrong');
+    });
+
+    b.logs.push({
+      q, picked: optIdx, actorSide: side, correct: false
+    });
+
+    updateHUD();
+    if (checkMatchEnd()) return;
+
+    // If BOTH players are stunned (or in PvE when P1 got wrong and AI hasn't gone yet, let AI punish quickly!)
+    if (b.p1.stunned && b.p2.stunned) {
+      b.roundResolved = true;
+      clearBattleTimers();
+      highlightOptions(1, -1, q.answer);
+      highlightOptions(2, -1, q.answer);
+      showRoundFeedback(q, `双方均破防！正确答案：${LETTERS[q.answer]}. ${q.options[q.answer]}`);
+      b.nextTimeout = setTimeout(() => nextRound(), 1800);
+    } else if (state.mode !== '2p' && side === 1) {
+      // AI free punish after P1 guard break
+      clearTimeout(b.aiTimeout);
+      b.aiTimeout = setTimeout(() => {
+        if (b.roundResolved || b.finished) return;
+        submitAnswer(2, q.answer);
+      }, 650);
+    } else if (state.mode === '2p') {
+      showToast(`${side === 1 ? 'P1' : 'P2'} 破防！${foeSide === 1 ? 'P1' : 'P2'} 获得免费补刀机会！`);
+    }
+  }
+}
+
+function applyDamage(attackerSide, defenderSide, dmg, isUlt, isCrit) {
+  const b = state.battle;
+  const attacker = attackerSide === 1 ? b.p1 : b.p2;
+  const defender = defenderSide === 1 ? b.p1 : b.p2;
+
+  let actualDmg = dmg;
+  if (defender.shield > 0) {
+    const absorbed = Math.min(defender.shield, actualDmg);
+    defender.shield -= absorbed;
+    actualDmg -= absorbed;
+  }
+  defender.hp = Math.max(0, defender.hp - actualDmg);
+  attacker.totalDmg += dmg;
+
+  setFighterAnim(attackerSide, isUlt ? 'ultimate' : 'attack');
+  setFighterAnim(defenderSide, 'hit');
+
+  if (isUlt || isCrit) sfx.crit();
+  else sfx.slash();
+
+  vfx.spawnHit(defenderSide === 1 ? 0.22 : 0.78, 0.42, attacker.char.primary, isUlt || isCrit);
+  vfx.triggerScreenShake(isUlt ? 20 : (isCrit ? 13 : 8), attackerSide === 1 ? 1 : -1);
+
+  const label = isUlt ? `-${dmg} 必杀!` : (isCrit ? `-${dmg} 暴击!` : `-${dmg}`);
+  spawnFloatText(defenderSide, label, isUlt ? '#FDE047' : (isCrit ? '#FB923C' : '#FFFFFF'), isUlt ? 36 : (isCrit ? 30 : 25));
+
+  updateHUD();
+  setTimeout(() => {
+    if (!b.finished) {
+      setFighterAnim(attackerSide, 'idle');
+      setFighterAnim(defenderSide, 'idle');
+    }
+  }, 420);
+}
+
+function handleTimeout() {
+  const b = state.battle;
+  if (!b || b.roundResolved || b.finished) return;
+  b.roundResolved = true;
+  clearBattleTimers();
+  const q = b.currentQ;
+  highlightOptions(1, -1, q.answer);
+  highlightOptions(2, -1, q.answer);
+  b.p1.combo = 0;
+  b.p2.combo = 0;
+  b.logs.push({ q, picked: -1, actorSide: 0, correct: false });
+  showRoundFeedback(q, `时间到！正确答案：${LETTERS[q.answer]}. ${q.options[q.answer]}`);
+  updateHUD();
+  b.nextTimeout = setTimeout(() => nextRound(), 1800);
+}
+
+function highlightOptions(side, pickedIdx, correctIdx) {
+  document.querySelectorAll(`.opt-btn[data-side="${side}"]`).forEach(btn => {
+    btn.disabled = true;
+    const idx = parseInt(btn.getAttribute('data-idx'), 10);
+    if (idx === correctIdx) btn.classList.add('correct');
+    else if (idx === pickedIdx) btn.classList.add('wrong');
+  });
+}
+
+function showRoundFeedback(q, prefix) {
+  const fb = document.getElementById('feedback-banner');
+  fb.innerHTML = `<strong style="color:#FDE047">${prefix}</strong> <span style="color:#CBD5E1">解析：${q.explanation}</span>`;
+  fb.classList.add('show');
+}
+
+function checkMatchEnd() {
+  const b = state.battle;
+  if (b.p1.hp > 0 && b.p2.hp > 0) return false;
+  b.finished = true;
+  clearBattleTimers();
+  sfx.ko();
+
+  const p1Won = b.p1.hp > 0;
+  setFighterAnim(p1Won ? 1 : 2, 'victory');
+  setFighterAnim(p1Won ? 2 : 1, 'ko');
+
+  // Update Gauntlet records in localStorage
+  if (state.mode === 'gauntlet' && p1Won) {
+    if (state.gauntletStage > state.records.bestStage) {
+      state.records.bestStage = state.gauntletStage;
+    }
+    if (state.gauntletStage >= 5) {
+      state.records.clears[state.difficulty] = (state.records.clears[state.difficulty] || 0) + 1;
+    }
+    safeSet(STORAGE_KEYS.records, state.records);
+  }
+
+  setTimeout(() => showResultScreen(p1Won), 1250);
+  return true;
+}
+
+// ================= RESULT & MISTAKE REVIEW =================
+function showResultScreen(p1Won) {
+  const b = state.battle;
+  switchScreen('result');
+
+  let title = '';
+  let sub = '';
+  if (state.mode === '2p') {
+    title = p1Won ? `K.O. · P1 ${b.p1.char.name} 胜出！` : `K.O. · P2 ${b.p2.char.name} 胜出！`;
+    sub = `双人同屏对决历经 ${b.round} 回合分出胜负`;
+  } else if (state.mode === 'gauntlet') {
+    if (p1Won && state.gauntletStage >= 5) {
+      title = `全通制霸 · 万象武神！`;
+      sub = `你已在【${DIFF_CONFIG[state.difficulty].name}】难度下连克五大阵营 5 关擂主！`;
+    } else if (p1Won) {
+      title = `第 ${state.gauntletStage} 关胜出！`;
+      sub = `击败 ${b.p2.char.title}·${b.p2.char.name}，准备迎战下一位阵营擂主！`;
+    } else {
+      title = `止步第 ${state.gauntletStage} 关 · 惜败`;
+      sub = `负于 ${b.p2.char.title}·${b.p2.char.name}，复盘错题再战江湖！`;
+    }
+  } else {
+    title = p1Won ? 'VICTORY · 擂台大捷！' : 'DEFEAT · 遗憾落败';
+    sub = `${b.p1.char.name} VS ${b.p2.char.name}（${DIFF_CONFIG[state.difficulty].name} AI）`;
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub;
+
+  const avgReact = b.p1.reactionTimes.length
+    ? (b.p1.reactionTimes.reduce((a, c) => a + c, 0) / b.p1.reactionTimes.length).toFixed(2) + 's'
+    : '--';
+  const acc = b.p1.totalAttempts
+    ? Math.round((b.p1.correctCount / b.p1.totalAttempts) * 100) + '%'
+    : '0%';
+
+  document.getElementById('result-stats').innerHTML = `
+    <div class="stat-box"><div class="lbl">P1 最高连击</div><div class="val">${b.p1.maxCombo} HIT</div></div>
+    <div class="stat-box"><div class="lbl">P1 平均反应</div><div class="val">${avgReact}</div></div>
+    <div class="stat-box"><div class="lbl">P1 累计伤害</div><div class="val">${b.p1.totalDmg}</div></div>
+    <div class="stat-box"><div class="lbl">P1 答题正确率</div><div class="val">${acc}</div></div>
+  `;
+
+  // Next Stage button for Gauntlet
+  const nextBtn = document.getElementById('btn-next-stage');
+  if (state.mode === 'gauntlet' && p1Won && state.gauntletStage < 5) {
+    nextBtn.style.display = 'inline-flex';
+    nextBtn.textContent = `挑战第 ${state.gauntletStage + 1}/5 关 →`;
+  } else {
+    nextBtn.style.display = 'none';
+  }
+
+  renderReviewList(false);
+}
+
+function renderReviewList(showAll) {
+  const b = state.battle;
+  if (!b) return;
+  const listEl = document.getElementById('review-list');
+  const items = showAll ? b.logs : b.logs.filter(l => !l.correct);
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<div class="review-item ok-item"><div class="rq">本局零失误！完美发挥，无错题记录。</div><div class="rexp">可点击上方“查看全部回合”浏览本局所有题目解析。</div></div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map((item, idx) => {
+    const q = item.q;
+    const f = FACTIONS[q.category] || FACTIONS.omni;
+    const pickedStr = item.picked >= 0 ? `${LETTERS[item.picked]}. ${q.options[item.picked]}` : '超时未答';
+    return `
+      <div class="review-item ${item.correct ? 'ok-item' : ''}">
+        <div class="rq">[${f.name}] ${idx + 1}. ${q.question}</div>
+        <div class="rans">正确答案：${LETTERS[q.answer]}. ${q.options[q.answer]} ${!item.correct ? `｜ 记录选择：<span style="color:#F87171">${pickedStr}</span>` : ''}</div>
+        <div class="rexp">解析：${q.explanation}</div>
+      </div>`;
+  }).join('');
+}
+
+function advanceGauntletStage() {
+  sfx.click();
+  state.gauntletStage++;
+  state.p2CharId = state.gauntletQueue[state.gauntletStage - 1];
+  startBattle();
+}
+
+// ================= QUESTION BANK MANAGER MODAL =================
+function openBankModal() {
+  sfx.click();
+  document.getElementById('bank-modal').classList.add('open');
+  switchBankTab('browse');
+}
+
+function closeBankModal() {
+  sfx.click();
+  document.getElementById('bank-modal').classList.remove('open');
+  if (state.screen === 'title') renderTitle();
+}
+
+function switchBankTab(tab) {
+  document.querySelectorAll('.bank-tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+  document.querySelectorAll('.bank-pane').forEach(p => p.style.display = p.id === 'bank-pane-' + tab ? 'block' : 'none');
+  if (tab === 'browse') renderBankBrowse();
+}
+
+function renderBankBrowse() {
+  // Category enable toggles
+  const togEl = document.getElementById('bank-cat-toggles');
+  togEl.innerHTML = Object.values(FACTIONS).map(f => {
+    const cnt = state.questions.filter(q => q.category === f.id).length;
+    return `
+      <label class="cat-toggle" style="border-color:${f.color}">
+        <input type="checkbox" data-cat-toggle="${f.id}" ${state.enabledCats[f.id] ? 'checked' : ''}/>
+        <span style="color:${f.color}">${f.name}</span>
+        <span style="color:#94A3B8">(${cnt})</span>
+      </label>`;
+  }).join('');
+
+  togEl.querySelectorAll('input[data-cat-toggle]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const cid = inp.getAttribute('data-cat-toggle');
+      state.enabledCats[cid] = inp.checked;
+      safeSet(STORAGE_KEYS.enabledCats, state.enabledCats);
+      showToast(`已${inp.checked ? '启用' : '关闭'}「${FACTIONS[cid].name}」题库`);
+    });
+  });
+
+  const kw = (document.getElementById('bank-search').value || '').trim().toLowerCase();
+  const catF = document.getElementById('bank-cat-filter').value;
+  const filtered = state.questions.filter(q => {
+    if (catF !== 'all' && q.category !== catF) return false;
+    if (kw && !q.question.toLowerCase().includes(kw) && !(q.explanation || '').toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  document.getElementById('bank-count-label').textContent = `共匹配 ${filtered.length} / ${state.questions.length} 题`;
+  const listEl = document.getElementById('bank-q-list');
+  listEl.innerHTML = filtered.slice(0, 80).map(q => {
+    const f = FACTIONS[q.category] || FACTIONS.omni;
+    return `
+      <div class="q-row">
+        <div style="flex:1">
+          <div><span style="color:${f.color};font-weight:900">[${f.name} · 难度${q.difficulty}]</span> ${q.type === 'image' ? '<span style="color:#38BDF8">[图]</span> ' : ''}${q.question}</div>
+          <div style="color:#34D399;margin-top:2px">答：${LETTERS[q.answer]}. ${q.options[q.answer]}</div>
+        </div>
+        <button class="btn-arcade danger" style="padding:4px 10px;font-size:11px" data-del-qid="${q.id}">删</button>
+      </div>`;
+  }).join('') + (filtered.length > 80 ? `<div style="text-align:center;font-size:12px;color:#94A3B8;padding:6px">仅显示前 80 条，请输入关键词精准筛选</div>` : '');
+
+  listEl.querySelectorAll('button[data-del-qid]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.questions.length <= 5) {
+        showToast('题库至少保留 5 道题目');
+        return;
+      }
+      const qid = btn.getAttribute('data-del-qid');
+      state.questions = state.questions.filter(x => x.id !== qid);
+      safeSet(STORAGE_KEYS.questions, state.questions);
+      renderBankBrowse();
+      showToast('已删除该题目');
+    });
+  });
+}
+
+function handleAddQuestion(e) {
+  e.preventDefault();
+  const category = document.getElementById('add-cat').value;
+  const difficulty = parseInt(document.getElementById('add-diff').value, 10) || 1;
+  const type = document.getElementById('add-type').value;
+  const imageUrl = document.getElementById('add-img-url').value.trim();
+  const question = document.getElementById('add-question').value.trim();
+  const options = [
+    document.getElementById('add-opt-0').value.trim(),
+    document.getElementById('add-opt-1').value.trim(),
+    document.getElementById('add-opt-2').value.trim(),
+    document.getElementById('add-opt-3').value.trim()
+  ];
+  const answer = parseInt(document.getElementById('add-ans').value, 10);
+  const explanation = document.getElementById('add-exp').value.trim() || '自定义题库题目。';
+
+  if (!question || options.some(o => !o)) {
+    showToast('请完整填写题干和 4 个选项');
+    return;
+  }
+  const newQ = {
+    id: 'custom_' + Date.now(),
+    category, difficulty, type,
+    ...(type === 'image' && imageUrl ? { imageUrl } : {}),
+    question, options, answer, explanation
+  };
+  state.questions.unshift(newQ);
+  safeSet(STORAGE_KEYS.questions, state.questions);
+  e.target.reset();
+  showToast('已成功新增题目并保存到本地！');
+  switchBankTab('browse');
+}
+
+function exportQuestionsJSON() {
+  const blob = new Blob([JSON.stringify(state.questions, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'omni-arena-questions.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`已导出 ${state.questions.length} 道题目 JSON`);
+}
+
+function importQuestionsFromText(replaceMode) {
+  const raw = document.getElementById('import-json-text').value.trim();
+  if (!raw) { showToast('请先粘贴或选择 JSON 题库内容'); return; }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('根节点必须是数组');
+    const valid = parsed.filter(q =>
+      q && typeof q.question === 'string' &&
+      Array.isArray(q.options) && q.options.length === 4 &&
+      typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3
+    ).map((q, i) => ({
+      id: q.id || ('imp_' + Date.now() + '_' + i),
+      category: FACTIONS[q.category] ? q.category : 'omni',
+      difficulty: [1, 2, 3].includes(q.difficulty) ? q.difficulty : 1,
+      type: q.type === 'image' ? 'image' : 'text',
+      ...(q.imageUrl ? { imageUrl: q.imageUrl } : {}),
+      question: q.question,
+      options: q.options.map(String),
+      answer: q.answer,
+      explanation: q.explanation || '导入题库解析。'
+    }));
+    if (valid.length === 0) throw new Error('未检测到符合格式的题目');
+    if (replaceMode) {
+      state.questions = valid;
+    } else {
+      const existingIds = new Set(state.questions.map(x => x.id));
+      valid.forEach(q => {
+        if (!existingIds.has(q.id)) state.questions.push(q);
+      });
+    }
+    safeSet(STORAGE_KEYS.questions, state.questions);
+    showToast(`成功导入 ${valid.length} 道题目！当前共 ${state.questions.length} 题`);
+    switchBankTab('browse');
+  } catch (err) {
+    showToast('JSON 格式错误：' + err.message);
+  }
+}
+
+function resetBuiltinQuestions() {
+  state.questions = BUILTIN_QUESTIONS.slice();
+  safeSet(STORAGE_KEYS.questions, state.questions);
+  renderBankBrowse();
+  showToast('已恢复默认 150 道内置题库');
+}
+
+// ================= KEYBOARD & EVENT BINDING =================
+function bindGlobalEvents() {
+  document.getElementById('brand-home').addEventListener('click', () => { sfx.click(); switchScreen('title'); });
+  document.getElementById('btn-open-bank').addEventListener('click', openBankModal);
+  document.getElementById('btn-close-bank').addEventListener('click', closeBankModal);
+
+  const muteBtn = document.getElementById('btn-mute');
+  muteBtn.addEventListener('click', () => {
+    const m = sfx.toggleMute();
+    muteBtn.textContent = m ? '🔇 静音' : '🔊 音效开';
+  });
+
+  // Title modes
+  document.getElementById('mode-gauntlet').addEventListener('click', () => startMode('gauntlet'));
+  document.getElementById('mode-quick').addEventListener('click', () => startMode('quick'));
+  document.getElementById('mode-2p').addEventListener('click', () => startMode('2p'));
+
+  // Select controls
+  document.getElementById('btn-back-title').addEventListener('click', () => { sfx.click(); switchScreen('title'); });
+  document.getElementById('btn-to-ban').addEventListener('click', proceedToBan);
+  document.getElementById('btn-slot-p1').addEventListener('click', () => { sfx.click(); state.selectingSlot = 1; renderSelect(); });
+  document.getElementById('btn-slot-p2').addEventListener('click', () => { sfx.click(); state.selectingSlot = 2; renderSelect(); });
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfx.click();
+      state.difficulty = btn.getAttribute('data-diff');
+      renderSelect();
+    });
+  });
+
+  // Ban controls
+  document.getElementById('btn-skip-ban').addEventListener('click', skipBanAndStart);
+  document.getElementById('btn-back-select').addEventListener('click', () => { sfx.click(); switchScreen('select'); });
+
+  // Battle exit
+  document.getElementById('btn-quit-battle').addEventListener('click', () => { sfx.click(); switchScreen('title'); });
+
+  // Result controls
+  document.getElementById('btn-next-stage').addEventListener('click', advanceGauntletStage);
+  document.getElementById('btn-rematch').addEventListener('click', () => { sfx.click(); startBattle(); });
+  document.getElementById('btn-result-home').addEventListener('click', () => { sfx.click(); switchScreen('title'); });
+  document.getElementById('btn-review-wrong').addEventListener('click', () => { sfx.click(); renderReviewList(false); });
+  document.getElementById('btn-review-all').addEventListener('click', () => { sfx.click(); renderReviewList(true); });
+
+  // Bank modal controls
+  document.querySelectorAll('.bank-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => { sfx.click(); switchBankTab(btn.getAttribute('data-tab')); });
+  });
+  document.getElementById('bank-search').addEventListener('input', renderBankBrowse);
+  document.getElementById('bank-cat-filter').addEventListener('change', renderBankBrowse);
+  document.getElementById('add-q-form').addEventListener('submit', handleAddQuestion);
+  document.getElementById('btn-export-json').addEventListener('click', exportQuestionsJSON);
+  document.getElementById('btn-import-merge').addEventListener('click', () => importQuestionsFromText(false));
+  document.getElementById('btn-import-replace').addEventListener('click', () => importQuestionsFromText(true));
+  document.getElementById('btn-reset-bank').addEventListener('click', resetBuiltinQuestions);
+  document.getElementById('import-file-input').addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('import-json-text').value = reader.result || '';
+      showToast('已读取 JSON 文件，请点击合并或覆盖导入');
+    };
+    reader.readAsText(file);
+  });
+
+  // Keyboard shortcuts during battle
+  window.addEventListener('keydown', (e) => {
+    if (state.screen !== 'battle' || !state.battle || state.battle.roundResolved || state.battle.finished) return;
+    if (document.getElementById('bank-modal').classList.contains('open')) return;
+    const k = e.key.toLowerCase();
+    const p1Idx = P1_KEYS.indexOf(k);
+    if (p1Idx !== -1) {
+      e.preventDefault();
+      submitAnswer(1, p1Idx);
+      return;
+    }
+    if (state.mode === '2p') {
+      const p2Idx = P2_KEYS.indexOf(k);
+      if (p2Idx !== -1) {
+        e.preventDefault();
+        submitAnswer(2, p2Idx);
+      }
+    }
+  });
+}
+
+window.addEventListener('load', () => {
+  loadPersistentData();
+  vfx = new ArenaVFX();
+  vfx.start();
+  bindGlobalEvents();
+  renderTitle();
+});
+
+  </script>
+</body>
+</html>
