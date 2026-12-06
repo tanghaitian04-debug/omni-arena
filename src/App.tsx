@@ -39,7 +39,7 @@ export default function App() {
   }, [questions]);
 
   return (
-    <div className="relative w-screen h-screen bg-[#0B0D17] overflow-hidden">
+    <div className="relative w-full h-[100dvh] bg-[#0B0D17] overflow-hidden">
       <AnimatePresence>
         <motion.iframe
           key="omni-arena-frame"

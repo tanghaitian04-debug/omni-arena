@@ -815,6 +815,17 @@ html, body {
   .select-layout { grid-template-columns: 1fr 1fr; }
 }
 
+  
+/* ===== V1.3 Fix: bottom action unreachable on iOS (iframe + 100vh trap) ===== */
+html, body { height: auto; min-height: 100%; }
+body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.screen { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+#btn-to-ban {
+  position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.65), 0 0 22px rgba(245, 158, 11, 0.55);
+}
+#screen-result .result-card { margin-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
   </style>
 </head>
 <body>
