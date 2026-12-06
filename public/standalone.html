@@ -133,6 +133,22 @@ header.hud::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height
 textarea.ta{width:100%;background:#0D0E11;border:1px solid var(--line);color:var(--text);padding:10px;font-size:12.5px;min-height:110px}
 #toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(90px);z-index:120;background:rgba(14,15,18,.97);border:1.5px solid var(--warn);color:#FFE97A;padding:10px 22px;font-weight:800;font-size:13.5px;transition:transform .22s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.7);max-width:92vw;text-align:center}
 #toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ===== V2: Open shelter world + simplified UI ===== */
+body.world #terminal{display:none}
+body.world #battle-wrap{flex:1;height:auto;min-height:0}
+body.world #wave-banner{display:none}
+body.battle #btn-defend, body.battle #btn-bank{display:none}
+body.world #btn-back{display:none}
+body.world .battle-only{display:none}
+#joy{position:fixed;left:calc(16px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(20,22,27,.55);border:2px solid rgba(245,197,24,.4);z-index:60;display:none;touch-action:none}
+body.world #joy{display:block}
+#joy-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(245,197,24,.85);border:2px solid #111;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#btn-interact{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));z-index:60;display:none;min-width:168px;min-height:56px;font-size:16px}
+#btn-interact.show{display:inline-flex}
+#world-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(8,8,10,.82);border:1px solid var(--warn);color:#FFE97A;padding:6px 16px;font-size:13px;font-weight:800;letter-spacing:1px;pointer-events:none;text-align:center;max-width:92%}
+body.battle #world-hint{display:none}
+
 @media (max-width:760px){
   #battle-wrap{height:46dvh;min-height:270px;margin:8px 8px 0}
   header.hud{padding-left:8px;padding-right:8px;gap:7px}
@@ -160,13 +176,15 @@ textarea.ta{width:100%;background:#0D0E11;border:1px solid var(--line);color:var
       <div class="stat"><label>避难所 SHELTER</label><b id="st-hp">1000 / 1000</b><div class="hpbar" id="hpbar"><i id="hp-fill" style="width:100%"></i></div></div>
       <div class="stat coins"><label>金币 COINS</label><b id="st-coins">0</b></div>
       <div class="stat"><label>波次 WAVE</label><b id="st-wave">1</b></div>
-      <div class="stat"><label>击杀 KILLS</label><b id="st-kills">0</b></div>
-      <div class="stat"><label>武器 WEAPON</label><b id="st-weapon" style="font-size:13px">反曲弓</b></div>
+      <div class="stat battle-only"><label>击杀 KILLS</label><b id="st-kills">0</b></div>
+      <div class="stat battle-only"><label>武器 WEAPON</label><b id="st-weapon" style="font-size:13px">反曲弓</b></div>
     </div>
+    <button class="btn red" id="btn-defend">⚔ 去防线防守</button>
+    <button class="btn" id="btn-back">← 回避难所</button>
     <button class="btn warn" id="btn-shop">军火商场</button>
     <button class="btn" id="btn-bank">题库</button>
     <button class="btn" id="btn-mute">音效开</button>
-    <button class="btn red" id="btn-restart">重开</button>
+    <button class="btn red battle-only" id="btn-restart">重开</button>
   </header>
 
   <div id="bossbar"><span class="bname" id="boss-name">BOSS</span><div class="btrack"><i id="boss-fill" style="width:100%"></i></div><span id="boss-hp" style="font-family:var(--numfont);color:#FF9D94"></span></div>
@@ -174,8 +192,9 @@ textarea.ta{width:100%;background:#0D0E11;border:1px solid var(--line);color:var
   <section id="battle-wrap">
     <canvas id="battle"></canvas>
     <div id="danger-vignette"></div>
+    <div id="world-hint">在避难所里走走：去右侧 <b>防线</b> 开始防守 · 帐篷是军火商</div>
     <div class="wave-banner" id="wave-banner">第 1 波尸潮<small>守住防线 · 答题开火</small></div>
-    <div class="overlay show" id="title-overlay">
+    <div class="overlay" id="title-overlay">
       <h2>末日防线<br/><span class="accent">百科尸潮</span></h2>
       <div class="sub">LAST SHELTER // QUIZ DEFENSE</div>
       <p>血月之下，尸潮正从废墟涌来。你是避难所最后的守卫：答对百科题目即可倾泻 10 发弹药，答错一步，丧尸就逼近一格。用金币升级军火、加固城墙、部署地雷与机枪塔——活过一波又一波。</p>
@@ -184,6 +203,12 @@ textarea.ta{width:100%;background:#0D0E11;border:1px solid var(--line);color:var
         <button class="btn big" id="btn-continue" style="display:none">继续游戏</button>
       </div>
       <p style="font-size:12px;color:var(--muted);margin-top:16px">P1 操作：点击选项或按 A / S / D / F 答题 · 点击战场可指定集火目标 · 商场打开时计时暂停</p>
+    </div>
+    <div class="overlay" id="wave-overlay">
+      <h2 style="font-size:clamp(26px,5vw,40px)">本波<span class="accent">守住了</span></h2>
+      <div class="sub">WAVE CLEARED</div>
+      <p id="wave-overlay-text"></p>
+      <div class="row"><button class="btn danger-big big" id="btn-next-wave">继续下一波 →</button><button class="btn big" id="btn-to-world">回避难所休整</button></div>
     </div>
     <div class="overlay" id="over-overlay">
       <h2>防线<span class="accent">失守</span></h2>
@@ -250,6 +275,8 @@ textarea.ta{width:100%;background:#0D0E11;border:1px solid var(--line);color:var
 </div>
 
 <div id="toast"></div>
+<div id="joy"><div id="joy-knob"></div></div>
+<button class="btn warn" id="btn-interact">互动</button>
 <script>
 'use strict';
 /* ================= DATA ================= */
@@ -623,6 +650,7 @@ function drawScene(now){
 function battleTick(now){
   requestAnimationFrame(battleTick);
   const dt=Math.min(0.05,(now-(battleTick._l||now))/1000); battleTick._l=now; gameTime+=dt;
+  if(mode==='world'){ updateWorld(dt); drawWorld(); $('danger-vignette').classList.remove('on'); return; }
   if(muzzleFlash>0) muzzleFlash-=dt;
   if(wallShake>0) wallShake=Math.max(0,wallShake-dt*2.4);
   const frozen = now<hitStopUntil;
@@ -803,8 +831,9 @@ function waveClear(){
   AudioSys.coin();
   run.wave++; run.damagedThisWave=false; fiftyLeft=meta.furniture.shelf?1:0;
   if(meta.furniture.bed){ run.hp=Math.min(wallMax(), run.hp+150); }
-  spawnWave(run.wave); saveAll(); updateHUD();
-  setTimeout(()=>{ if(run&&run.hp>0) nextQuestion(); }, 900);
+  saveAll(); updateHUD();
+  $('wave-overlay-text').textContent='赏金 +'+bounty+' 金币已到账。避难所 '+Math.ceil(run.hp)+' / '+wallMax()+' HP · 金币 '+meta.coins+'。继续守下一波，或回避难所休整、采购、包扎。';
+  $('wave-overlay').classList.add('show');
 }
 function gameOver(){
   stopTimer(); firing=false;
@@ -959,11 +988,15 @@ function newRun(fromWave, fromHp){
 function init(){
   loadAll(); resize(); requestAnimationFrame(()=>{ resize(); });
   if(savedRun&&savedRun.wave>1){ $('btn-continue').style.display=''; $('btn-continue').textContent='继续游戏 · 第 '+savedRun.wave+' 波'; }
-  updateHUD(); requestAnimationFrame(battleTick);
+  updateHUD(); setMode('world'); requestAnimationFrame(battleTick); setTimeout(()=>toast('用摇杆或 WASD 在避难所走动，走到右侧防线开始防守'), 600);
   document.addEventListener('pointerdown', ()=>AudioSys.init(), {once:true});
   $('btn-start').onclick=()=>{ AudioSys.init(); AudioSys.click(); newRun(1, wallMax()); };
   $('btn-continue').onclick=()=>{ AudioSys.init(); newRun(savedRun?savedRun.wave:1, savedRun?clamp(savedRun.hp,50,wallMax()):wallMax()); };
-  $('btn-again').onclick=()=>{ AudioSys.click(); newRun(1, wallMax()); };
+  $('btn-again').onclick=()=>{ AudioSys.click(); $('over-overlay').classList.remove('show'); run={wave:1,hp:wallMax(),kills:0,wrongs:[],combo:0,maxCombo:0,damagedThisWave:false}; zombies=[]; currentQ=null; updateHUD(); returnToWorld(); toast('整备完毕：从第 1 波重新守（装备与金币保留）'); };
+  $('btn-defend').onclick=()=>{ AudioSys.init(); enterBattle(); };
+  $('btn-back').onclick=()=>{ if(firing){ toast('正在开火，等这一轮打完'); return; } returnToWorld(); };
+  $('btn-next-wave').onclick=()=>{ $('wave-overlay').classList.remove('show'); if(run&&run.hp>0){ spawnWave(run.wave); updateHUD(); nextQuestion(); } };
+  $('btn-to-world').onclick=()=>{ $('wave-overlay').classList.remove('show'); returnToWorld(); };
   $('btn-restart').onclick=()=>{ if(confirm('重新开始一局？（已购装备与金币保留）')){ stopTimer(); newRun(1, wallMax()); } };
   $('btn-shop').onclick=()=>openShop('weapons'); $('btn-shop2').onclick=()=>openShop('weapons');
   $('btn-close-shop').onclick=()=>{ closeShop(); AudioSys.click(); };
@@ -984,12 +1017,153 @@ function init(){
   $('btn-mute').onclick=e=>{ AudioSys.init(); const m=AudioSys.toggleMute(); e.target.textContent=m?'已静音':'音效开'; };
   $('btn-grenade').onclick=useGrenade; $('btn-molotov').onclick=useMolotov; $('btn-fifty').onclick=useFifty;
   document.addEventListener('keydown', e=>{
+    if(mode==='world'){ if((e.key==='e'||e.key==='E')&&currentInteract) currentInteract.act(); return; }
     if(!run||qAnswered||firing||paused) return;
     const map={a:0,s:1,d:2,f:3,A:0,S:1,D:2,F:3};
     if(e.key in map){ const pos=map[e.key]; const btn=$('opts').children[pos]; if(btn&&!btn.disabled) answer(pos); }
   });
   document.addEventListener('visibilitychange', ()=>{ paused=document.hidden||$('shop-modal').classList.contains('show')||$('bank-modal').classList.contains('show'); });
 }
+
+/* ================= WORLD MODE (semi-open shelter) ================= */
+let mode='world';
+const WW=2300, WH=1150;
+const player={x:430,y:660,dir:1,moving:false,walkPh:0};
+let cam={x:0,y:0}, joyVec={x:0,y:0}; const keysDown={};
+let currentInteract=null, medUsedWave=-1;
+function useMed(){ if(!run){ toast('还没开局，先去防线打一波吧'); return; } if(medUsedWave===run.wave){ toast('本波已经包扎过了，下一波再来'); return; } if(run.hp>=wallMax()){ toast('避难所完好无损，不用包扎'); return; } medUsedWave=run.wave; run.hp=Math.min(wallMax(), run.hp+200); toast('医疗站包扎：避难所 +200 HP'); AudioSys.coin(); updateHUD(); saveAll(); }
+function showStats(){ toast('历史最佳第 '+meta.bestWave+' 波 · 总击杀 '+meta.totalKills+' · 金币 '+meta.coins+' · 当前武器 '+weapon().name); }
+const WORLD_OBJECTS=[
+  {id:'hq', name:'避难所主楼', x:340,y:300, r:170, label:'避难所建设', act:()=>openShop('shelter')},
+  {id:'shop', name:'军火帐篷', x:830,y:290, r:130, label:'军火商场', act:()=>openShop('weapons')},
+  {id:'bank', name:'题库终端', x:1250,y:280, r:120, label:'题库终端', act:()=>{ paused=true; renderBank(); $('bank-modal').classList.add('show'); }},
+  {id:'med', name:'医疗站', x:830,y:840, r:120, label:'医疗站 · 包扎', act:useMed},
+  {id:'fire', name:'篝火', x:1200,y:660, r:105, label:'篝火 · 看战绩', act:showStats},
+  {id:'wall', name:'防线城墙', x:2050,y:600, r:210, label:'进入防线 · 防守', act:()=>enterBattle()},
+];
+function setMode(m){ mode=m; document.body.classList.toggle('world', m==='world'); document.body.classList.toggle('battle', m==='battle'); if(m==='world') stopTimer(); resize(); }
+function enterBattle(){ AudioSys.init();
+  if(run && run.hp<=0) run=null;
+  if(!run && savedRun){ run={wave:savedRun.wave, hp:clamp(savedRun.hp,50,wallMax()), kills:0, wrongs:[], combo:0, maxCombo:0, damagedThisWave:false}; fiftyLeft=meta.furniture.shelf?1:0; savedRun=null; }
+  if(!run){ newRun(1, wallMax()); setMode('battle'); return; }
+  setMode('battle');
+  if(!aliveZombies().length) spawnWave(run.wave);
+  updateHUD();
+  if(!firing){ if(currentQ && !qAnswered) startTimer(); else nextQuestion(); }
+  toast('第 '+run.wave+' 波防守开始！答对开火，答错尸潮推进');
+}
+function returnToWorld(){ setMode('world'); saveAll(); if(run) toast('已回避难所休整。去防线继续第 '+run.wave+' 波。'); }
+function updateWorld(dt){
+  let vx=joyVec.x, vy=joyVec.y;
+  if(keysDown['KeyW']||keysDown['ArrowUp']) vy-=1;
+  if(keysDown['KeyS']||keysDown['ArrowDown']) vy+=1;
+  if(keysDown['KeyA']||keysDown['ArrowLeft']) vx-=1;
+  if(keysDown['KeyD']||keysDown['ArrowRight']) vx+=1;
+  const len=Math.hypot(vx,vy);
+  player.moving=len>0.12;
+  if(player.moving){ const n=len>1?1/len:1; player.x+=vx*n*245*dt; player.y+=vy*n*245*dt; player.walkPh+=dt*11; if(Math.abs(vx)>0.1) player.dir=vx>0?1:-1; }
+  player.x=clamp(player.x,70,1920); player.y=clamp(player.y,150,WH-70);
+  cam.x+= (clamp(player.x-W/2,0,Math.max(0,WW-W))-cam.x)*Math.min(1,dt*6);
+  cam.y+= (clamp(player.y-H/2,0,Math.max(0,WH-H))-cam.y)*Math.min(1,dt*6);
+  let best=null,bd=1e9;
+  WORLD_OBJECTS.forEach(o=>{ const d=Math.hypot(o.x-player.x,o.y-player.y); if(d<o.r&&d<bd){bd=d;best=o;} });
+  currentInteract=best;
+  const btn=$('btn-interact');
+  if(best){ btn.textContent='✦ '+best.label; btn.classList.add('show'); } else btn.classList.remove('show');
+}
+function plate(x,y,text,color){ ctx.save(); ctx.font='800 13px "PingFang SC",sans-serif'; const w=ctx.measureText(text).width+22;
+  ctx.fillStyle='rgba(8,9,11,.85)'; ctx.fillRect(x-w/2,y,w,24); ctx.strokeStyle=color||'#F5C518'; ctx.lineWidth=1.4; ctx.strokeRect(x-w/2,y,w,24);
+  ctx.fillStyle='#FFE97A'; ctx.textAlign='center'; ctx.fillText(text,x,y+17); ctx.restore(); }
+function drawFigure(x,y,dir,coat,walkPh,moving){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(0,4,17,5,0,0,7); ctx.fill();
+  const lp=moving?Math.sin(walkPh)*7:0;
+  ctx.fillStyle='#20242B'; ctx.fillRect(-7+lp*0.4,-24,5,24); ctx.fillRect(2-lp*0.4,-24,5,24);
+  ctx.fillStyle=coat; ctx.beginPath(); ctx.moveTo(-11,-52); ctx.lineTo(11,-52); ctx.lineTo(13,-22); ctx.lineTo(-13,-22); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#C9A186'; ctx.beginPath(); ctx.arc(0,-60,8.5,0,7); ctx.fill();
+  ctx.fillStyle='#22252B'; ctx.fillRect(-9,-68,18,5); ctx.fillRect(dir>0?0:-9,-73,10,5);
+  ctx.strokeStyle='#D8D3C3'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(dir*6,-48); ctx.lineTo(dir*20,-30); ctx.stroke();
+  ctx.restore();
+}
+function drawWorld(){
+  ctx.clearRect(0,0,W,H);
+  if(bgImg.complete&&bgImg.naturalWidth){ ctx.drawImage(bgImg,0,0,W,H); }
+  ctx.fillStyle='rgba(5,6,8,.5)'; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.translate(-cam.x,-cam.y);
+  // ground
+  ctx.fillStyle='#201E1A'; ctx.fillRect(30,80,WW-60,WH-120);
+  ctx.fillStyle='#262320'; ctx.fillRect(30,80,WW-60,26);
+  ctx.strokeStyle='rgba(245,197,24,.25)'; ctx.setLineDash([14,10]); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(340,300); ctx.lineTo(2050,600); ctx.moveTo(830,290); ctx.lineTo(1200,660); ctx.moveTo(830,840); ctx.lineTo(1200,660); ctx.stroke(); ctx.setLineDash([]);
+  // perimeter fence posts
+  ctx.fillStyle='#3A3D42'; for(let x=50;x<WW-40;x+=70){ ctx.fillRect(x,86,5,16); ctx.fillRect(x,WH-56,5,16); }
+  // HQ building
+  ctx.fillStyle='#2C2F36'; ctx.fillRect(130,170,420,240);
+  ctx.fillStyle='#43302A'; ctx.beginPath(); ctx.moveTo(115,172); ctx.lineTo(340,96); ctx.lineTo(565,172); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#191B1F'; ctx.fillRect(310,320,60,90);
+  ctx.fillStyle='rgba(255,214,120,.9)'; [[170,220],[250,220],[420,220],[170,290],[450,290]].forEach(w=>ctx.fillRect(w[0],w[1],34,26));
+  const fw=Object.keys(meta.furniture).filter(k=>meta.furniture[k]);
+  if(fw.length){ ctx.font='17px sans-serif'; ctx.textAlign='center'; const icons={coffee:'☕',radio:'📻',bed:'✚',shelf:'📚'}; fw.forEach((k,i)=>ctx.fillText(icons[k], 200+i*44, 388)); }
+  plate(340,128,'避难所主楼 · 建设','#7CFC9A');
+  // shop tent
+  ctx.fillStyle='#4A4232'; ctx.beginPath(); ctx.moveTo(690,390); ctx.lineTo(830,180); ctx.lineTo(970,390); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#191510'; ctx.beginPath(); ctx.moveTo(790,390); ctx.lineTo(830,290); ctx.lineTo(870,390); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#5C4A26'; ctx.fillRect(700,392,52,30); ctx.fillRect(910,392,52,30);
+  ctx.strokeStyle='#C9CDD4'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(716,330); ctx.lineTo(756,330); ctx.moveTo(726,318); ctx.lineTo(726,342); ctx.stroke();
+  plate(830,150,'军火帐篷 · 商场','#F5C518');
+  drawFigure(905,420,1,'#5A4632',0,false);
+  // bank hut
+  ctx.fillStyle='#232830'; ctx.fillRect(1140,190,220,150);
+  ctx.strokeStyle='#59D8FF'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(1250,190); ctx.lineTo(1250,130); ctx.stroke(); ctx.fillStyle='#59D8FF'; ctx.beginPath(); ctx.arc(1250,124,4,0,7); ctx.fill();
+  ctx.fillStyle='rgba(89,216,255,.75)'; ctx.fillRect(1170,225,90,58);
+  ctx.fillStyle='#0B2531'; ctx.fillRect(1178,233,74,6); ctx.fillRect(1178,246,54,6); ctx.fillRect(1178,259,64,6);
+  plate(1250,150,'题库终端','#59D8FF');
+  // med tent
+  ctx.fillStyle='#3C4148'; ctx.beginPath(); ctx.moveTo(710,900); ctx.lineTo(830,760); ctx.lineTo(950,900); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#E8E6DF'; ctx.fillRect(806,806,48,48); ctx.fillStyle='#FF3B30'; ctx.fillRect(824,814,12,32); ctx.fillRect(814,824,32,12);
+  plate(830,724,'医疗站','#FF9D94');
+  // campfire
+  const fl=1+Math.sin(gameTime*11)*0.16;
+  ctx.save(); ctx.globalCompositeOperation='lighter'; const fg=ctx.createRadialGradient(1200,665,4,1200,665,86*fl); fg.addColorStop(0,'rgba(255,170,60,.5)'); fg.addColorStop(1,'rgba(255,120,40,0)'); ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(1200,665,86*fl,0,7); ctx.fill(); ctx.restore();
+  ctx.strokeStyle='#4A3018'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(1178,678); ctx.lineTo(1222,660); ctx.moveTo(1178,660); ctx.lineTo(1222,678); ctx.stroke();
+  ctx.fillStyle='#FF9F43'; ctx.beginPath(); ctx.moveTo(1188,668); ctx.quadraticCurveTo(1200,668-30*fl,1212,668); ctx.fill();
+  ctx.fillStyle='#FFD34D'; ctx.beginPath(); ctx.moveTo(1194,668); ctx.quadraticCurveTo(1200,668-17*fl,1206,668); ctx.fill();
+  plate(1200,586,'篝火','#FF9F43');
+  // wall (right)
+  const wx=1985, wcol=['#6B4A2B','#4A5058','#5A5E57','#2C4A5E'][meta.wallLvl-1];
+  ctx.fillStyle=wcol; ctx.fillRect(wx,110,300,WH-170);
+  ctx.fillStyle='rgba(0,0,0,.3)'; for(let y=150;y<WH-80;y+=64) ctx.fillRect(wx,y,300,6);
+  if(meta.wallLvl>=4){ ctx.strokeStyle='rgba(140,235,255,.65)'; ctx.lineWidth=3; ctx.strokeRect(wx+8,118,284,WH-186); }
+  ctx.fillStyle='#14161A'; ctx.fillRect(wx+96,520,110,170);
+  ctx.fillStyle='#F5C518'; for(let i=0;i<5;i++){ ctx.save(); ctx.translate(wx+104+i*20,690); ctx.rotate(0.5); ctx.fillRect(-7,-4,14,8); ctx.restore(); }
+  for(let i=0;i<meta.turrets;i++){ ctx.fillStyle='#33373E'; ctx.fillRect(wx+50+i*150,120,26,20); ctx.strokeStyle='#111'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(wx+63+i*150,126); ctx.lineTo(wx+88+i*150,122); ctx.stroke(); }
+  plate(2135,84,'防线 · '+WALLS[meta.wallLvl-1].name,'#FF6B5E');
+  // props: sandbags + barrels
+  ctx.fillStyle='#5E5643'; [[520,520],[560,520],[540,498],[1500,420],[1540,420],[1520,398],[420,900],[460,900]].forEach(s=>{ ctx.beginPath(); ctx.ellipse(s[0],s[1],24,10,0,0,7); ctx.fill(); });
+  ctx.fillStyle='#37414A'; [[1620,860],[1660,860]].forEach(b=>{ ctx.fillRect(b[0],b[1]-38,30,38); ctx.fillStyle='#F5C518'; ctx.fillRect(b[0],b[1]-26,30,5); ctx.fillStyle='#37414A'; });
+  // interact ring
+  if(currentInteract){ ctx.strokeStyle='#F5C518'; ctx.lineWidth=2.4; ctx.setLineDash([8,6]); ctx.beginPath(); ctx.arc(currentInteract.x,currentInteract.y,currentInteract.r*0.55+Math.sin(gameTime*4)*4,0,7); ctx.stroke(); ctx.setLineDash([]); }
+  // player
+  drawFigure(player.x,player.y,player.dir,'#3E4A3A',player.walkPh,player.moving);
+  ctx.restore();
+  // objective arrow (screen space)
+  if(player.x<1650){ const ax=W-30, ay=H/2+Math.sin(gameTime*3)*6; ctx.fillStyle='#F5C518'; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ax-18,ay-11); ctx.lineTo(ax-18,ay+11); ctx.closePath(); ctx.fill();
+    ctx.font='800 12px "PingFang SC",sans-serif'; ctx.textAlign='right'; ctx.fillText('防线',ax-22,ay+4); }
+}
+/* joystick + world keys */
+(function(){
+  const joy=$('joy'), knob=$('joy-knob'); let pid=null;
+  function setKnob(dx,dy){ knob.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))'; }
+  function upd(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2); const d=Math.hypot(dx,dy), max=42; if(d>max){ dx*=max/d; dy*=max/d; } setKnob(dx,dy); joyVec={x:dx/max,y:dy/max}; }
+  joy.addEventListener('pointerdown', e=>{ pid=e.pointerId; joy.setPointerCapture(pid); upd(e); });
+  joy.addEventListener('pointermove', e=>{ if(e.pointerId===pid) upd(e); });
+  const end=e=>{ if(e.pointerId===pid){ pid=null; joyVec={x:0,y:0}; setKnob(0,0); } };
+  joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+  window.addEventListener('keydown', e=>{ keysDown[e.code]=true; });
+  window.addEventListener('keyup', e=>{ keysDown[e.code]=false; });
+  $('btn-interact').onclick=()=>{ if(currentInteract){ AudioSys.init(); AudioSys.click(); currentInteract.act(); } };
+})();
+
 init();
 </script>
 </body>
