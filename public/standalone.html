@@ -1104,31 +1104,31 @@ function drawWorld(){
   ctx.fillStyle='rgba(255,214,120,.9)'; [[170,220],[250,220],[420,220],[170,290],[450,290]].forEach(w=>ctx.fillRect(w[0],w[1],34,26));
   const fw=Object.keys(meta.furniture).filter(k=>meta.furniture[k]);
   if(fw.length){ ctx.font='17px sans-serif'; ctx.textAlign='center'; const icons={coffee:'☕',radio:'📻',bed:'✚',shelf:'📚'}; fw.forEach((k,i)=>ctx.fillText(icons[k], 200+i*44, 388)); }
-  plate(340,128,'避难所主楼 · 建设','#7CFC9A');
+  plate(340,432,'避难所主楼 · 建设','#7CFC9A');
   // shop tent
   ctx.fillStyle='#4A4232'; ctx.beginPath(); ctx.moveTo(690,390); ctx.lineTo(830,180); ctx.lineTo(970,390); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#191510'; ctx.beginPath(); ctx.moveTo(790,390); ctx.lineTo(830,290); ctx.lineTo(870,390); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#5C4A26'; ctx.fillRect(700,392,52,30); ctx.fillRect(910,392,52,30);
   ctx.strokeStyle='#C9CDD4'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(716,330); ctx.lineTo(756,330); ctx.moveTo(726,318); ctx.lineTo(726,342); ctx.stroke();
-  plate(830,150,'军火帐篷 · 商场','#F5C518');
+  plate(830,448,'军火帐篷 · 商场','#F5C518');
   drawFigure(905,420,1,'#5A4632',0,false);
   // bank hut
   ctx.fillStyle='#232830'; ctx.fillRect(1140,190,220,150);
   ctx.strokeStyle='#59D8FF'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(1250,190); ctx.lineTo(1250,130); ctx.stroke(); ctx.fillStyle='#59D8FF'; ctx.beginPath(); ctx.arc(1250,124,4,0,7); ctx.fill();
   ctx.fillStyle='rgba(89,216,255,.75)'; ctx.fillRect(1170,225,90,58);
   ctx.fillStyle='#0B2531'; ctx.fillRect(1178,233,74,6); ctx.fillRect(1178,246,54,6); ctx.fillRect(1178,259,64,6);
-  plate(1250,150,'题库终端','#59D8FF');
+  plate(1250,366,'题库终端','#59D8FF');
   // med tent
   ctx.fillStyle='#3C4148'; ctx.beginPath(); ctx.moveTo(710,900); ctx.lineTo(830,760); ctx.lineTo(950,900); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#E8E6DF'; ctx.fillRect(806,806,48,48); ctx.fillStyle='#FF3B30'; ctx.fillRect(824,814,12,32); ctx.fillRect(814,824,32,12);
-  plate(830,724,'医疗站','#FF9D94');
+  plate(830,922,'医疗站','#FF9D94');
   // campfire
   const fl=1+Math.sin(gameTime*11)*0.16;
   ctx.save(); ctx.globalCompositeOperation='lighter'; const fg=ctx.createRadialGradient(1200,665,4,1200,665,86*fl); fg.addColorStop(0,'rgba(255,170,60,.5)'); fg.addColorStop(1,'rgba(255,120,40,0)'); ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(1200,665,86*fl,0,7); ctx.fill(); ctx.restore();
   ctx.strokeStyle='#4A3018'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(1178,678); ctx.lineTo(1222,660); ctx.moveTo(1178,660); ctx.lineTo(1222,678); ctx.stroke();
   ctx.fillStyle='#FF9F43'; ctx.beginPath(); ctx.moveTo(1188,668); ctx.quadraticCurveTo(1200,668-30*fl,1212,668); ctx.fill();
   ctx.fillStyle='#FFD34D'; ctx.beginPath(); ctx.moveTo(1194,668); ctx.quadraticCurveTo(1200,668-17*fl,1206,668); ctx.fill();
-  plate(1200,586,'篝火','#FF9F43');
+  plate(1200,706,'篝火','#FF9F43');
   // wall (right)
   const wx=1985, wcol=['#6B4A2B','#4A5058','#5A5E57','#2C4A5E'][meta.wallLvl-1];
   ctx.fillStyle=wcol; ctx.fillRect(wx,110,300,WH-170);
@@ -1137,7 +1137,7 @@ function drawWorld(){
   ctx.fillStyle='#14161A'; ctx.fillRect(wx+96,520,110,170);
   ctx.fillStyle='#F5C518'; for(let i=0;i<5;i++){ ctx.save(); ctx.translate(wx+104+i*20,690); ctx.rotate(0.5); ctx.fillRect(-7,-4,14,8); ctx.restore(); }
   for(let i=0;i<meta.turrets;i++){ ctx.fillStyle='#33373E'; ctx.fillRect(wx+50+i*150,120,26,20); ctx.strokeStyle='#111'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(wx+63+i*150,126); ctx.lineTo(wx+88+i*150,122); ctx.stroke(); }
-  plate(2135,84,'防线 · '+WALLS[meta.wallLvl-1].name,'#FF6B5E');
+  plate(2135,478,'防线 · '+WALLS[meta.wallLvl-1].name,'#FF6B5E');
   // props: sandbags + barrels
   ctx.fillStyle='#5E5643'; [[520,520],[560,520],[540,498],[1500,420],[1540,420],[1520,398],[420,900],[460,900]].forEach(s=>{ ctx.beginPath(); ctx.ellipse(s[0],s[1],24,10,0,0,7); ctx.fill(); });
   ctx.fillStyle='#37414A'; [[1620,860],[1660,860]].forEach(b=>{ ctx.fillRect(b[0],b[1]-38,30,38); ctx.fillStyle='#F5C518'; ctx.fillRect(b[0],b[1]-26,30,5); ctx.fillStyle='#37414A'; });
