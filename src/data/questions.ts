@@ -2250,5 +2250,2255 @@ export const BUILTIN_QUESTIONS: QuestionItem[] = [
     ],
     "answer": 1,
     "explanation": "鲁宾和卡门用同位素标记法证实，光合作用光反应阶段光解水（H2O）释放出氧气。"
-  }
+  },
+{
+  "id": "xpo01",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“春眠不觉晓”的下一句是？",
+  "options": [
+    "夜来风雨声",
+    "花落知多少",
+    "处处闻啼鸟",
+    "低头思故乡"
+  ],
+  "answer": 2,
+  "explanation": "出自唐代孟浩然《春晓》。"
+},
+{
+  "id": "xpo02",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“白日依山尽”的下一句是？",
+  "options": [
+    "欲穷千里目",
+    "更上一层楼",
+    "海内存知己",
+    "黄河入海流"
+  ],
+  "answer": 3,
+  "explanation": "出自唐代王之涣《登鹳雀楼》。"
+},
+{
+  "id": "xpo03",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "诗句“举头望明月，低头思故乡”出自哪位诗人？",
+  "options": [
+    "李白",
+    "杜甫",
+    "白居易",
+    "王维"
+  ],
+  "answer": 0,
+  "explanation": "出自李白《静夜思》。"
+},
+{
+  "id": "xpo04",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“谁知盘中餐，粒粒皆辛苦”出自哪首诗？",
+  "options": [
+    "《春晓》",
+    "《悯农》",
+    "《咏鹅》",
+    "《登鹳雀楼》"
+  ],
+  "answer": 1,
+  "explanation": "唐代李绅《悯农》劝人珍惜粮食。"
+},
+{
+  "id": "xpo05",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“鹅，鹅，鹅，曲项向天歌”描写的是哪种动物？",
+  "options": [
+    "鸭",
+    "鸡",
+    "鹅",
+    "鹤"
+  ],
+  "answer": 2,
+  "explanation": "唐代骆宾王七岁时作《咏鹅》。"
+},
+{
+  "id": "xpo06",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“离离原上草，一岁一枯荣”描写的是什么植物？",
+  "options": [
+    "花",
+    "柳",
+    "竹",
+    "草"
+  ],
+  "answer": 3,
+  "explanation": "出自白居易《赋得古原草送别》。"
+},
+{
+  "id": "xpo07",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“欲穷千里目”的下一句是？",
+  "options": [
+    "更上一层楼",
+    "黄河入海流",
+    "白日依山尽",
+    "天涯共此时"
+  ],
+  "answer": 0,
+  "explanation": "出自王之涣《登鹳雀楼》。"
+},
+{
+  "id": "xpo08",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“小荷才露尖尖角”下一句是？",
+  "options": [
+    "映日荷花别样红",
+    "早有蜻蜓立上头",
+    "接天莲叶无穷碧",
+    "荷尽已无擎雨盖"
+  ],
+  "answer": 1,
+  "explanation": "出自宋代杨万里《小池》。"
+},
+{
+  "id": "xpo09",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“飞流直下三千尺，疑是银河落九天”描写的是？",
+  "options": [
+    "大江",
+    "暴雨",
+    "瀑布",
+    "雪山"
+  ],
+  "answer": 2,
+  "explanation": "出自李白《望庐山瀑布》。"
+},
+{
+  "id": "xpo10",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“遥知不是雪，为有暗香来”描写的是哪种花？",
+  "options": [
+    "桃花",
+    "菊花",
+    "荷花",
+    "梅花"
+  ],
+  "answer": 3,
+  "explanation": "出自宋代王安石《梅花》。"
+},
+{
+  "id": "xpo11",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“春色满园关不住，一枝红杏出墙来”中的花是？",
+  "options": [
+    "杏花",
+    "桃花",
+    "梨花",
+    "梅花"
+  ],
+  "answer": 0,
+  "explanation": "出自宋代叶绍翁《游园不值》。"
+},
+{
+  "id": "xpo12",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“两个黄鹂鸣翠柳”的下一句是？",
+  "options": [
+    "窗含西岭千秋雪",
+    "一行白鹭上青天",
+    "门泊东吴万里船",
+    "春风花草香"
+  ],
+  "answer": 1,
+  "explanation": "出自杜甫《绝句》。"
+},
+{
+  "id": "xpo13",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“儿童散学归来早，忙趁东风放纸鸢”中“纸鸢”指什么？",
+  "options": [
+    "纸船",
+    "纸鹤",
+    "风筝",
+    "灯笼"
+  ],
+  "answer": 2,
+  "explanation": "纸鸢是古代对风筝的称呼，出自清代高鼎《村居》。"
+},
+{
+  "id": "xpo14",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“小时不识月，呼作白玉盘”出自哪位诗人？",
+  "options": [
+    "杜甫",
+    "李贺",
+    "贺知章",
+    "李白"
+  ],
+  "answer": 3,
+  "explanation": "出自李白《古朗月行》。"
+},
+{
+  "id": "xpo15",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“山重水复疑无路”的下一句是？",
+  "options": [
+    "柳暗花明又一村",
+    "牧童遥指杏花村",
+    "春风又绿江南岸",
+    "明月何时照我还"
+  ],
+  "answer": 0,
+  "explanation": "出自宋代陆游《游山西村》。"
+},
+{
+  "id": "xpo16",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“借问酒家何处有”的下一句是？",
+  "options": [
+    "杏花村里酒旗风",
+    "牧童遥指杏花村",
+    "清明时节雨纷纷",
+    "路上行人欲断魂"
+  ],
+  "answer": 1,
+  "explanation": "出自唐代杜牧《清明》。"
+},
+{
+  "id": "xpo17",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“停车坐爱枫林晚”的下一句是？",
+  "options": [
+    "远上寒山石径斜",
+    "白云生处有人家",
+    "霜叶红于二月花",
+    "秋色满园关不住"
+  ],
+  "answer": 2,
+  "explanation": "出自唐代杜牧《山行》。"
+},
+{
+  "id": "xpo18",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“野火烧不尽”的下一句是？",
+  "options": [
+    "一岁一枯荣",
+    "离离原上草",
+    "远芳侵古道",
+    "春风吹又生"
+  ],
+  "answer": 3,
+  "explanation": "出自白居易《赋得古原草送别》。"
+},
+{
+  "id": "xpo19",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“千山鸟飞绝，万径人踪灭”描写的是哪个季节？",
+  "options": [
+    "冬天",
+    "春天",
+    "秋天",
+    "夏天"
+  ],
+  "answer": 0,
+  "explanation": "出自唐代柳宗元《江雪》，写冬日雪景。"
+},
+{
+  "id": "xpo20",
+  "category": "poetry",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“锄禾日当午”的下一句是？",
+  "options": [
+    "粒粒皆辛苦",
+    "汗滴禾下土",
+    "谁知盘中餐",
+    "春种一粒粟"
+  ],
+  "answer": 1,
+  "explanation": "出自李绅《悯农》。"
+},
+{
+  "id": "xpo21",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“海内存知己，天涯若比邻”出自哪位诗人？",
+  "options": [
+    "王维",
+    "李白",
+    "杜甫",
+    "王勃"
+  ],
+  "answer": 3,
+  "explanation": "出自唐代王勃《送杜少府之任蜀州》。"
+},
+{
+  "id": "xpo22",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“大漠孤烟直，长河落日圆”出自哪位诗人？",
+  "options": [
+    "王维",
+    "李白",
+    "杜甫",
+    "高适"
+  ],
+  "answer": 0,
+  "explanation": "出自唐代王维《使至塞上》。"
+},
+{
+  "id": "xpo23",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“采菊东篱下，悠然见南山”出自哪位诗人？",
+  "options": [
+    "李白",
+    "陶渊明",
+    "白居易",
+    "苏轼"
+  ],
+  "answer": 1,
+  "explanation": "出自东晋陶渊明《饮酒·其五》。"
+},
+{
+  "id": "xpo24",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“但愿人长久，千里共婵娟”中“婵娟”指什么？",
+  "options": [
+    "美女",
+    "星星",
+    "月亮",
+    "云霞"
+  ],
+  "answer": 2,
+  "explanation": "出自苏轼《水调歌头》，婵娟代指明月。"
+},
+{
+  "id": "xpo25",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“人生自古谁无死，留取丹心照汗青”出自哪位诗人？",
+  "options": [
+    "岳飞",
+    "辛弃疾",
+    "陆游",
+    "文天祥"
+  ],
+  "answer": 3,
+  "explanation": "出自宋代文天祥《过零丁洋》。"
+},
+{
+  "id": "xpo26",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“先天下之忧而忧，后天下之乐而乐”出自哪篇文章？",
+  "options": [
+    "《岳阳楼记》",
+    "《醉翁亭记》",
+    "《桃花源记》",
+    "《兰亭集序》"
+  ],
+  "answer": 0,
+  "explanation": "出自宋代范仲淹《岳阳楼记》。"
+},
+{
+  "id": "xpo27",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“落霞与孤鹜齐飞，秋水共长天一色”出自哪篇文章？",
+  "options": [
+    "《岳阳楼记》",
+    "《滕王阁序》",
+    "《赤壁赋》",
+    "《醉翁亭记》"
+  ],
+  "answer": 1,
+  "explanation": "出自唐代王勃《滕王阁序》。"
+},
+{
+  "id": "xpo28",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“山不在高，有仙则名”出自哪篇文章？",
+  "options": [
+    "《爱莲说》",
+    "《桃花源记》",
+    "《陋室铭》",
+    "《马说》"
+  ],
+  "answer": 2,
+  "explanation": "出自唐代刘禹锡《陋室铭》。"
+},
+{
+  "id": "xpo29",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“出淤泥而不染”赞美的是哪种花？",
+  "options": [
+    "菊花",
+    "梅花",
+    "兰花",
+    "莲花"
+  ],
+  "answer": 3,
+  "explanation": "出自宋代周敦颐《爱莲说》。"
+},
+{
+  "id": "xpo30",
+  "category": "poetry",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“忽如一夜春风来，千树万树梨花开”描写的是？",
+  "options": [
+    "雪",
+    "梨花",
+    "杏花",
+    "桃花"
+  ],
+  "answer": 0,
+  "explanation": "出自唐代岑参《白雪歌送武判官归京》，以梨花喻雪。"
+},
+{
+  "id": "xhi01",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "中国历史上第一个皇帝是谁？",
+  "options": [
+    "汉武帝",
+    "唐太宗",
+    "秦始皇",
+    "朱元璋"
+  ],
+  "answer": 2,
+  "explanation": "秦始皇嬴政统一六国后称皇帝。"
+},
+{
+  "id": "xhi02",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "中国的首都是哪座城市？",
+  "options": [
+    "上海",
+    "西安",
+    "南京",
+    "北京"
+  ],
+  "answer": 3,
+  "explanation": "北京是中华人民共和国首都。"
+},
+{
+  "id": "xhi03",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "万里长城最初是为了防御哪个北方民族？",
+  "options": [
+    "匈奴",
+    "突厥",
+    "蒙古",
+    "女真"
+  ],
+  "answer": 0,
+  "explanation": "秦汉修筑长城主要为防御匈奴。"
+},
+{
+  "id": "xhi04",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "四大发明不包括哪一项？",
+  "options": [
+    "造纸术",
+    "蒸汽机",
+    "印刷术",
+    "指南针"
+  ],
+  "answer": 1,
+  "explanation": "四大发明是造纸术、印刷术、火药和指南针。"
+},
+{
+  "id": "xhi05",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "造纸术的改进者是谁？",
+  "options": [
+    "毕昇",
+    "张衡",
+    "蔡伦",
+    "祖冲之"
+  ],
+  "answer": 2,
+  "explanation": "东汉蔡伦改进造纸术，人称蔡侯纸。"
+},
+{
+  "id": "xhi06",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "活字印刷术的发明者是谁？",
+  "options": [
+    "蔡伦",
+    "沈括",
+    "徐光启",
+    "毕昇"
+  ],
+  "answer": 3,
+  "explanation": "北宋毕昇发明泥活字印刷术。"
+},
+{
+  "id": "xhi07",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "中华人民共和国成立于哪一年？",
+  "options": [
+    "1949年",
+    "1911年",
+    "1921年",
+    "1937年"
+  ],
+  "answer": 0,
+  "explanation": "1949年10月1日中华人民共和国成立。"
+},
+{
+  "id": "xhi08",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "中国第一个朝代是哪个？",
+  "options": [
+    "商朝",
+    "夏朝",
+    "周朝",
+    "秦朝"
+  ],
+  "answer": 1,
+  "explanation": "夏朝是中国历史上第一个世袭制王朝。"
+},
+{
+  "id": "xhi09",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《西游记》的作者是谁？",
+  "options": [
+    "罗贯中",
+    "施耐庵",
+    "吴承恩",
+    "曹雪芹"
+  ],
+  "answer": 2,
+  "explanation": "明代吴承恩著《西游记》。"
+},
+{
+  "id": "xhi10",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《三国演义》的作者是谁？",
+  "options": [
+    "吴承恩",
+    "施耐庵",
+    "蒲松龄",
+    "罗贯中"
+  ],
+  "answer": 3,
+  "explanation": "元末明初罗贯中著《三国演义》。"
+},
+{
+  "id": "xhi11",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“卧薪尝胆”的故事与哪位君主有关？",
+  "options": [
+    "勾践",
+    "夫差",
+    "秦始皇",
+    "汉武帝"
+  ],
+  "answer": 0,
+  "explanation": "越王勾践卧薪尝胆，最终灭吴。"
+},
+{
+  "id": "xhi12",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "指南针在古代最早叫什么？",
+  "options": [
+    "罗盘",
+    "司南",
+    "磁石",
+    "浑天仪"
+  ],
+  "answer": 1,
+  "explanation": "汉代司南是最早的指南工具。"
+},
+{
+  "id": "xhi13",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "地动仪的发明者是谁？",
+  "options": [
+    "蔡伦",
+    "祖冲之",
+    "张衡",
+    "毕昇"
+  ],
+  "answer": 2,
+  "explanation": "东汉张衡发明候风地动仪。"
+},
+{
+  "id": "xhi14",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "把圆周率精确到小数点后七位的是谁？",
+  "options": [
+    "刘徽",
+    "张衡",
+    "沈括",
+    "祖冲之"
+  ],
+  "answer": 3,
+  "explanation": "南北朝祖冲之将圆周率精确到小数点后七位。"
+},
+{
+  "id": "xhi15",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "丝绸之路的开辟者是谁？",
+  "options": [
+    "张骞",
+    "玄奘",
+    "郑和",
+    "班超"
+  ],
+  "answer": 0,
+  "explanation": "西汉张骞出使西域，开通丝绸之路。"
+},
+{
+  "id": "xhi16",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "下西洋的明代航海家是谁？",
+  "options": [
+    "张骞",
+    "郑和",
+    "鉴真",
+    "徐福"
+  ],
+  "answer": 1,
+  "explanation": "明代郑和七下西洋。"
+},
+{
+  "id": "xhi17",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "去天竺取经的高僧是谁？",
+  "options": [
+    "鉴真",
+    "法显",
+    "玄奘",
+    "慧能"
+  ],
+  "answer": 2,
+  "explanation": "唐代玄奘西行取经，著《大唐西域记》。"
+},
+{
+  "id": "xhi18",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "中国现存最古老的石拱桥是？",
+  "options": [
+    "卢沟桥",
+    "洛阳桥",
+    "广济桥",
+    "赵州桥"
+  ],
+  "answer": 3,
+  "explanation": "隋代李春设计的赵州桥是现存最古老石拱桥。"
+},
+{
+  "id": "xhi19",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "兵马俑位于今天哪个省？",
+  "options": [
+    "陕西省",
+    "河南省",
+    "山西省",
+    "甘肃省"
+  ],
+  "answer": 0,
+  "explanation": "秦始皇陵兵马俑位于陕西西安临潼。"
+},
+{
+  "id": "xhi20",
+  "category": "history",
+  "difficulty": 1,
+  "type": "text",
+  "question": "故宫原名叫什么？",
+  "options": [
+    "大内",
+    "紫禁城",
+    "皇宫",
+    "太和殿"
+  ],
+  "answer": 1,
+  "explanation": "北京故宫旧称紫禁城，始建于明代。"
+},
+{
+  "id": "xhi21",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "唐朝的建立者是谁？",
+  "options": [
+    "李世民",
+    "武则天",
+    "李隆基",
+    "李渊"
+  ],
+  "answer": 3,
+  "explanation": "618年李渊建立唐朝，是为唐高祖。"
+},
+{
+  "id": "xhi22",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "中国历史上唯一的女皇帝是谁？",
+  "options": [
+    "武则天",
+    "慈禧",
+    "吕后",
+    "孝庄"
+  ],
+  "answer": 0,
+  "explanation": "武则天建立武周，是唯一正统女皇帝。"
+},
+{
+  "id": "xhi23",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "赤壁之战发生在哪个时期？",
+  "options": [
+    "春秋时期",
+    "三国时期",
+    "南北朝",
+    "隋末"
+  ],
+  "answer": 1,
+  "explanation": "208年赤壁之战奠定三国鼎立基础。"
+},
+{
+  "id": "xhi24",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“贞观之治”出现在哪个皇帝在位时期？",
+  "options": [
+    "唐高祖",
+    "唐玄宗",
+    "唐太宗",
+    "汉武帝"
+  ],
+  "answer": 2,
+  "explanation": "唐太宗李世民开创贞观之治。"
+},
+{
+  "id": "xhi25",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "第一次世界大战爆发于哪一年？",
+  "options": [
+    "1918年",
+    "1939年",
+    "1905年",
+    "1914年"
+  ],
+  "answer": 3,
+  "explanation": "1914年第一次世界大战爆发。"
+},
+{
+  "id": "xhi26",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "第二次世界大战结束于哪一年？",
+  "options": [
+    "1945年",
+    "1939年",
+    "1943年",
+    "1949年"
+  ],
+  "answer": 0,
+  "explanation": "1945年第二次世界大战结束。"
+},
+{
+  "id": "xhi27",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "美国独立日是每年的哪一天？",
+  "options": [
+    "7月14日",
+    "7月4日",
+    "10月1日",
+    "12月25日"
+  ],
+  "answer": 1,
+  "explanation": "1776年7月4日《独立宣言》通过。"
+},
+{
+  "id": "xhi28",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "发明电灯泡的发明家是谁？",
+  "options": [
+    "特斯拉",
+    "牛顿",
+    "爱迪生",
+    "法拉第"
+  ],
+  "answer": 2,
+  "explanation": "爱迪生发明了实用的白炽电灯。"
+},
+{
+  "id": "xhi29",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "提出相对论的科学家是谁？",
+  "options": [
+    "牛顿",
+    "玻尔",
+    "伽利略",
+    "爱因斯坦"
+  ],
+  "answer": 3,
+  "explanation": "爱因斯坦于1905年提出狭义相对论。"
+},
+{
+  "id": "xhi30",
+  "category": "history",
+  "difficulty": 2,
+  "type": "text",
+  "question": "第一个登上月球的人是谁？",
+  "options": [
+    "阿姆斯特朗",
+    "加加林",
+    "奥尔德林",
+    "杨利伟"
+  ],
+  "answer": 0,
+  "explanation": "1969年阿姆斯特朗第一个登上月球。"
+},
+{
+  "id": "xci01",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "电影《泰坦尼克号》的男女主角名字是？",
+  "options": [
+    "山姆和莫莉",
+    "罗密欧和朱丽叶",
+    "杰克和露丝",
+    "杰克和珍妮"
+  ],
+  "answer": 2,
+  "explanation": "《泰坦尼克号》中莱昂纳多饰杰克，温丝莱特饰露丝。"
+},
+{
+  "id": "xci02",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“愿原力与你同在”是哪部电影系列的经典台词？",
+  "options": [
+    "《星际迷航》",
+    "《阿凡达》",
+    "《银河护卫队》",
+    "《星球大战》"
+  ],
+  "answer": 3,
+  "explanation": "出自《星球大战》系列。"
+},
+{
+  "id": "xci03",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "哈利·波特就读的魔法学校叫什么？",
+  "options": [
+    "霍格沃茨",
+    "纳尼亚",
+    "中土学院",
+    "阿瓦隆"
+  ],
+  "answer": 0,
+  "explanation": "霍格沃茨魔法学校是《哈利·波特》的舞台。"
+},
+{
+  "id": "xci04",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "动画电影《冰雪奇缘》中会唱《Let It Go》的女王是？",
+  "options": [
+    "安娜",
+    "艾莎",
+    "莫阿娜",
+    "乐佩"
+  ],
+  "answer": 1,
+  "explanation": "艾莎是阿伦黛尔的冰雪女王。"
+},
+{
+  "id": "xci05",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《功夫熊猫》的主角阿宝是什么动物？",
+  "options": [
+    "老虎",
+    "猴子",
+    "熊猫",
+    "鸭子"
+  ],
+  "answer": 2,
+  "explanation": "阿宝是一只热爱功夫的熊猫。"
+},
+{
+  "id": "xci06",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "电影《大话西游》中至尊宝的经典表白对象是？",
+  "options": [
+    "白晶晶",
+    "春三十娘",
+    "铁扇公主",
+    "紫霞仙子"
+  ],
+  "answer": 3,
+  "explanation": "至尊宝对紫霞仙子的表白成为经典。"
+},
+{
+  "id": "xci07",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“做人如果没有梦想，跟咸鱼有什么分别”出自哪部电影？",
+  "options": [
+    "《少林足球》",
+    "《功夫》",
+    "《食神》",
+    "《喜剧之王》"
+  ],
+  "answer": 0,
+  "explanation": "出自周星驰电影《少林足球》。"
+},
+{
+  "id": "xci08",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《哪吒之魔童降世》中哪吒的师父是？",
+  "options": [
+    "姜子牙",
+    "太乙真人",
+    "申公豹",
+    "元始天尊"
+  ],
+  "answer": 1,
+  "explanation": "太乙真人是哪吒的师父。"
+},
+{
+  "id": "xci09",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "电影《流浪地球》改编自哪位作家的同名小说？",
+  "options": [
+    "韩寒",
+    "郭敬明",
+    "刘慈欣",
+    "余华"
+  ],
+  "answer": 2,
+  "explanation": "《流浪地球》改编自刘慈欣同名科幻小说。"
+},
+{
+  "id": "xci10",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "蜘蛛侠的本名是？",
+  "options": [
+    "布鲁斯·韦恩",
+    "克拉克·肯特",
+    "托尼·斯塔克",
+    "彼得·帕克"
+  ],
+  "answer": 3,
+  "explanation": "彼得·帕克是蜘蛛侠的本名。"
+},
+{
+  "id": "xci11",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "蝙蝠侠的本名是？",
+  "options": [
+    "布鲁斯·韦恩",
+    "彼得·帕克",
+    "史蒂夫·罗杰斯",
+    "巴里·艾伦"
+  ],
+  "answer": 0,
+  "explanation": "布鲁斯·韦恩是蝙蝠侠的本名。"
+},
+{
+  "id": "xci12",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "超人的故乡星球是？",
+  "options": [
+    "火星",
+    "氪星",
+    "阿斯加德",
+    "潘多拉"
+  ],
+  "answer": 1,
+  "explanation": "超人来自已毁灭的氪星。"
+},
+{
+  "id": "xci13",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《千与千寻》中千寻工作的汤屋老板是？",
+  "options": [
+    "钱婆婆",
+    "无脸男",
+    "汤婆婆",
+    "白龙"
+  ],
+  "answer": 2,
+  "explanation": "汤婆婆是汤屋的老板。"
+},
+{
+  "id": "xci14",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "动画《龙猫》的导演是？",
+  "options": [
+    "新海诚",
+    "高畑勋",
+    "押井守",
+    "宫崎骏"
+  ],
+  "answer": 3,
+  "explanation": "《龙猫》是宫崎骏的代表作。"
+},
+{
+  "id": "xci15",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“我命由我不由天”是哪部动画电影的台词？",
+  "options": [
+    "《哪吒之魔童降世》",
+    "《大圣归来》",
+    "《白蛇：缘起》",
+    "《姜子牙》"
+  ],
+  "answer": 0,
+  "explanation": "这是《哪吒之魔童降世》的核心台词。"
+},
+{
+  "id": "xci16",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "电影《战狼2》的导演兼主演是？",
+  "options": [
+    "成龙",
+    "吴京",
+    "甄子丹",
+    "张晋"
+  ],
+  "answer": 1,
+  "explanation": "吴京自导自演《战狼2》。"
+},
+{
+  "id": "xci17",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "奥斯卡金像奖是哪国的电影奖项？",
+  "options": [
+    "英国",
+    "法国",
+    "美国",
+    "中国"
+  ],
+  "answer": 2,
+  "explanation": "奥斯卡是美国电影艺术与科学学院奖。"
+},
+{
+  "id": "xci18",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "电影放映的传统胶片每秒大约有多少帧？",
+  "options": [
+    "12帧",
+    "30帧",
+    "60帧",
+    "24帧"
+  ],
+  "answer": 3,
+  "explanation": "传统电影标准为每秒24帧。"
+},
+{
+  "id": "xci19",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《西游记》中孙悟空的武器是？",
+  "options": [
+    "金箍棒",
+    "九齿钉耙",
+    "降妖宝杖",
+    "方天画戟"
+  ],
+  "answer": 0,
+  "explanation": "孙悟空的武器是如意金箍棒。"
+},
+{
+  "id": "xci20",
+  "category": "cinema",
+  "difficulty": 1,
+  "type": "text",
+  "question": "电视剧《西游记》1986版中孙悟空的扮演者是？",
+  "options": [
+    "马德华",
+    "六小龄童",
+    "闫怀礼",
+    "迟重瑞"
+  ],
+  "answer": 1,
+  "explanation": "六小龄童饰演的孙悟空深入人心。"
+},
+{
+  "id": "xci21",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "电影《霸王别姬》的导演是？",
+  "options": [
+    "张艺谋",
+    "姜文",
+    "贾樟柯",
+    "陈凯歌"
+  ],
+  "answer": 3,
+  "explanation": "陈凯歌执导的《霸王别姬》获戛纳金棕榈奖。"
+},
+{
+  "id": "xci22",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "《阿甘正传》中阿甘最爱说妈妈教他的哪句话？",
+  "options": [
+    "人生就像一盒巧克力",
+    "跑，阿甘，快跑",
+    "傻人有傻福",
+    "生活要向前看"
+  ],
+  "answer": 0,
+  "explanation": "“人生就像一盒巧克力”是影片经典台词。"
+},
+{
+  "id": "xci23",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "电影《盗梦空间》的导演是？",
+  "options": [
+    "詹姆斯·卡梅隆",
+    "克里斯托弗·诺兰",
+    "斯皮尔伯格",
+    "昆汀"
+  ],
+  "answer": 1,
+  "explanation": "诺兰执导了《盗梦空间》。"
+},
+{
+  "id": "xci24",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "《这个杀手不太冷》中杀手的名字是？",
+  "options": [
+    "马蒂尔达",
+    "史丹",
+    "莱昂",
+    "诺曼"
+  ],
+  "answer": 2,
+  "explanation": "莱昂是《这个杀手不太冷》的男主角。"
+},
+{
+  "id": "xci25",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "电影《肖申克的救赎》主角安迪的职业原是？",
+  "options": [
+    "律师",
+    "医生",
+    "教师",
+    "银行家"
+  ],
+  "answer": 3,
+  "explanation": "安迪入狱前是一名银行家。"
+},
+{
+  "id": "xci26",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "《海上钢琴师》中钢琴师的名字是？",
+  "options": [
+    "1900",
+    "马克斯",
+    "杰利",
+    "丹尼"
+  ],
+  "answer": 0,
+  "explanation": "主角因出生年份被命名为1900。"
+},
+{
+  "id": "xci27",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "《楚门的世界》主角楚门最终走出了什么？",
+  "options": [
+    "监狱",
+    "摄影棚世界",
+    "小岛国家",
+    "梦境"
+  ],
+  "answer": 1,
+  "explanation": "楚门发现自己活在巨型摄影棚真人秀中。"
+},
+{
+  "id": "xci28",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "电影《活着》改编自哪位作家的小说？",
+  "options": [
+    "莫言",
+    "贾平凹",
+    "余华",
+    "王朔"
+  ],
+  "answer": 2,
+  "explanation": "《活着》改编自余华同名小说。"
+},
+{
+  "id": "xci29",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "《让子弹飞》中姜文饰演的角色是？",
+  "options": [
+    "黄四郎",
+    "汤师爷",
+    "武举人",
+    "张牧之"
+  ],
+  "answer": 3,
+  "explanation": "姜文饰演县长张牧之。"
+},
+{
+  "id": "xci30",
+  "category": "cinema",
+  "difficulty": 2,
+  "type": "text",
+  "question": "金鸡奖是中国电影的哪类奖项？",
+  "options": [
+    "专业电影奖",
+    "电视奖",
+    "戏剧奖",
+    "音乐奖"
+  ],
+  "answer": 0,
+  "explanation": "中国电影金鸡奖是专业电影奖项。"
+},
+{
+  "id": "xst01",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "歌曲《青花瓷》的演唱者是？",
+  "options": [
+    "林俊杰",
+    "陈奕迅",
+    "周杰伦",
+    "王力宏"
+  ],
+  "answer": 2,
+  "explanation": "周杰伦演唱、方文山作词的《青花瓷》。"
+},
+{
+  "id": "xst02",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“中国歌剧舞剧院”之外，常说的“四大天王”不包括谁？",
+  "options": [
+    "刘德华",
+    "张学友",
+    "郭富城",
+    "周杰伦"
+  ],
+  "answer": 3,
+  "explanation": "香港四大天王是刘德华、张学友、黎明、郭富城。"
+},
+{
+  "id": "xst03",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "歌曲《月亮代表我的心》原唱是？",
+  "options": [
+    "邓丽君",
+    "蔡琴",
+    "王菲",
+    "那英"
+  ],
+  "answer": 0,
+  "explanation": "邓丽君的《月亮代表我的心》传唱至今。"
+},
+{
+  "id": "xst04",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "乐器之王指的是哪种乐器？",
+  "options": [
+    "小提琴",
+    "钢琴",
+    "吉他",
+    "大提琴"
+  ],
+  "answer": 1,
+  "explanation": "钢琴音域最广，被称为乐器之王。"
+},
+{
+  "id": "xst05",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《茉莉花》是哪里的民歌？",
+  "options": [
+    "广东",
+    "四川",
+    "江苏",
+    "陕西"
+  ],
+  "answer": 2,
+  "explanation": "《茉莉花》是江苏民歌。"
+},
+{
+  "id": "xst06",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "中国国歌的名字是？",
+  "options": [
+    "《东方红》",
+    "《歌唱祖国》",
+    "《茉莉花》",
+    "《义勇军进行曲》"
+  ],
+  "answer": 3,
+  "explanation": "《义勇军进行曲》为中华人民共和国国歌。"
+},
+{
+  "id": "xst07",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“歌神”是哪位香港歌手的称号？",
+  "options": [
+    "张学友",
+    "刘德华",
+    "谭咏麟",
+    "张国荣"
+  ],
+  "answer": 0,
+  "explanation": "张学友被誉为歌神。"
+},
+{
+  "id": "xst08",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "钢琴通常有多少个琴键？",
+  "options": [
+    "72个",
+    "88个",
+    "96个",
+    "108个"
+  ],
+  "answer": 1,
+  "explanation": "标准钢琴有88个琴键。"
+},
+{
+  "id": "xst09",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "小提琴有几根弦？",
+  "options": [
+    "3根",
+    "5根",
+    "4根",
+    "6根"
+  ],
+  "answer": 2,
+  "explanation": "小提琴有四根弦。"
+},
+{
+  "id": "xst10",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "吉他通常有几根弦？",
+  "options": [
+    "4根",
+    "5根",
+    "7根",
+    "6根"
+  ],
+  "answer": 3,
+  "explanation": "标准吉他有六根弦。"
+},
+{
+  "id": "xst11",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "歌曲《孤勇者》的演唱者是？",
+  "options": [
+    "陈奕迅",
+    "薛之谦",
+    "李荣浩",
+    "华晨宇"
+  ],
+  "answer": 0,
+  "explanation": "陈奕迅演唱的《孤勇者》广受欢迎。"
+},
+{
+  "id": "xst12",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《中国好声音》是一档什么类型的节目？",
+  "options": [
+    "相声喜剧",
+    "音乐选秀",
+    "体育竞技",
+    "美食节目"
+  ],
+  "answer": 1,
+  "explanation": "《中国好声音》是音乐选秀节目。"
+},
+{
+  "id": "xst13",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "春节联欢晚会通常在哪一天播出？",
+  "options": [
+    "大年初一",
+    "元宵节",
+    "除夕夜",
+    "中秋节"
+  ],
+  "answer": 2,
+  "explanation": "春晚在农历除夕夜播出。"
+},
+{
+  "id": "xst14",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "相声表演形式“说学逗唱”中，两个人表演的相声叫？",
+  "options": [
+    "单口相声",
+    "群口相声",
+    "快板",
+    "对口相声"
+  ],
+  "answer": 3,
+  "explanation": "两人表演的相声叫对口相声。"
+},
+{
+  "id": "xst15",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "京剧中女性角色的行当叫？",
+  "options": [
+    "旦",
+    "生",
+    "净",
+    "丑"
+  ],
+  "answer": 0,
+  "explanation": "京剧行当分为生旦净丑。"
+},
+{
+  "id": "xst16",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "京剧中画着大花脸的角色行当叫？",
+  "options": [
+    "生",
+    "净",
+    "旦",
+    "丑"
+  ],
+  "answer": 1,
+  "explanation": "净角俗称花脸。"
+},
+{
+  "id": "xst17",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "《二泉映月》是哪种乐器的名曲？",
+  "options": [
+    "琵琶",
+    "古筝",
+    "二胡",
+    "笛子"
+  ],
+  "answer": 2,
+  "explanation": "阿炳的二胡名曲《二泉映月》。"
+},
+{
+  "id": "xst18",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "古筝通常有多少根弦？",
+  "options": [
+    "13根",
+    "16根",
+    "25根",
+    "21根"
+  ],
+  "answer": 3,
+  "explanation": "现代古筝多为21弦。"
+},
+{
+  "id": "xst19",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“乐圣”是哪位作曲家？",
+  "options": [
+    "贝多芬",
+    "莫扎特",
+    "巴赫",
+    "肖邦"
+  ],
+  "answer": 0,
+  "explanation": "贝多芬被尊为乐圣。"
+},
+{
+  "id": "xst20",
+  "category": "starlight",
+  "difficulty": 1,
+  "type": "text",
+  "question": "“钢琴诗人”是哪位作曲家？",
+  "options": [
+    "李斯特",
+    "肖邦",
+    "贝多芬",
+    "巴赫"
+  ],
+  "answer": 1,
+  "explanation": "肖邦被誉为钢琴诗人。"
+},
+{
+  "id": "xst21",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "歌曲《海阔天空》是哪支乐队的作品？",
+  "options": [
+    "五月天",
+    "黑豹乐队",
+    "唐朝乐队",
+    "Beyond"
+  ],
+  "answer": 3,
+  "explanation": "Beyond乐队的《海阔天空》。"
+},
+{
+  "id": "xst22",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "五月天乐队的主唱是？",
+  "options": [
+    "阿信",
+    "怪兽",
+    "石头",
+    "冠佑"
+  ],
+  "answer": 0,
+  "explanation": "五月天主唱是阿信（陈信宏）。"
+},
+{
+  "id": "xst23",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“音乐教父”李宗盛的代表作是？",
+  "options": [
+    "《青花瓷》",
+    "《凡人歌》",
+    "《夜曲》",
+    "《浮夸》"
+  ],
+  "answer": 1,
+  "explanation": "《凡人歌》是李宗盛的代表作之一。"
+},
+{
+  "id": "xst24",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "维也纳新年音乐会每年在哪个城市举行？",
+  "options": [
+    "柏林",
+    "巴黎",
+    "维也纳",
+    "伦敦"
+  ],
+  "answer": 2,
+  "explanation": "维也纳新年音乐会在奥地利维也纳金色大厅举行。"
+},
+{
+  "id": "xst25",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "《命运交响曲》的作曲者是？",
+  "options": [
+    "莫扎特",
+    "海顿",
+    "舒伯特",
+    "贝多芬"
+  ],
+  "answer": 3,
+  "explanation": "贝多芬第五交响曲又名《命运》。"
+},
+{
+  "id": "xst26",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "莫扎特是哪国的作曲家？",
+  "options": [
+    "奥地利",
+    "德国",
+    "意大利",
+    "法国"
+  ],
+  "answer": 0,
+  "explanation": "莫扎特出生于奥地利萨尔茨堡。"
+},
+{
+  "id": "xst27",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "中国第一部电影是1905年的哪部戏曲片？",
+  "options": [
+    "《渔光曲》",
+    "《定军山》",
+    "《马路天使》",
+    "《一江春水向东流》"
+  ],
+  "answer": 1,
+  "explanation": "1905年《定军山》是中国第一部电影。"
+},
+{
+  "id": "xst28",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "综艺《奔跑吧》改编自韩国哪档节目？",
+  "options": [
+    "《无限挑战》",
+    "《两天一夜》",
+    "《Running Man》",
+    "《蒙面歌王》"
+  ],
+  "answer": 2,
+  "explanation": "《奔跑吧》源自韩国《Running Man》。"
+},
+{
+  "id": "xst29",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "“二人转”是流行于哪里的曲艺形式？",
+  "options": [
+    "江南",
+    "西北",
+    "岭南",
+    "东北"
+  ],
+  "answer": 3,
+  "explanation": "二人转流行于东北地区。"
+},
+{
+  "id": "xst30",
+  "category": "starlight",
+  "difficulty": 2,
+  "type": "text",
+  "question": "世界三大男高音不包括谁？",
+  "options": [
+    "安德烈·波切利",
+    "帕瓦罗蒂",
+    "多明戈",
+    "卡雷拉斯"
+  ],
+  "answer": 0,
+  "explanation": "三大男高音是帕瓦罗蒂、多明戈和卡雷拉斯。"
+},
+{
+  "id": "xom01",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "成年人的正常体温大约是？",
+  "options": [
+    "35℃左右",
+    "39℃左右",
+    "37℃左右",
+    "41℃左右"
+  ],
+  "answer": 2,
+  "explanation": "人体正常体温约36-37℃。"
+},
+{
+  "id": "xom02",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "人体最大的器官是？",
+  "options": [
+    "肝脏",
+    "心脏",
+    "肺",
+    "皮肤"
+  ],
+  "answer": 3,
+  "explanation": "皮肤是人体最大的器官。"
+},
+{
+  "id": "xom03",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "血液中负责运送氧气的细胞是？",
+  "options": [
+    "红细胞",
+    "白细胞",
+    "血小板",
+    "淋巴细胞"
+  ],
+  "answer": 0,
+  "explanation": "红细胞中的血红蛋白负责运氧。"
+},
+{
+  "id": "xom04",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "植物进行光合作用主要靠什么器官？",
+  "options": [
+    "根",
+    "叶子",
+    "茎",
+    "花"
+  ],
+  "answer": 1,
+  "explanation": "叶子是光合作用的主要器官。"
+},
+{
+  "id": "xom05",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "光合作用会释放哪种气体？",
+  "options": [
+    "二氧化碳",
+    "氮气",
+    "氧气",
+    "氢气"
+  ],
+  "answer": 2,
+  "explanation": "植物光合作用吸收二氧化碳、释放氧气。"
+},
+{
+  "id": "xom06",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "地球上最大的海洋是？",
+  "options": [
+    "大西洋",
+    "印度洋",
+    "北冰洋",
+    "太平洋"
+  ],
+  "answer": 3,
+  "explanation": "太平洋是面积最大的海洋。"
+},
+{
+  "id": "xom07",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "世界上最高的山峰是？",
+  "options": [
+    "珠穆朗玛峰",
+    "乔戈里峰",
+    "干城章嘉峰",
+    "乞力马扎罗山"
+  ],
+  "answer": 0,
+  "explanation": "珠穆朗玛峰海拔约8848米。"
+},
+{
+  "id": "xom08",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "中国最长的河流是？",
+  "options": [
+    "黄河",
+    "长江",
+    "珠江",
+    "黑龙江"
+  ],
+  "answer": 1,
+  "explanation": "长江全长约6300公里，是中国第一长河。"
+},
+{
+  "id": "xom09",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "黄河最终流入哪个海？",
+  "options": [
+    "东海",
+    "南海",
+    "渤海",
+    "黄海"
+  ],
+  "answer": 2,
+  "explanation": "黄河在山东注入渤海。"
+},
+{
+  "id": "xom10",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "太阳系中最大的行星是？",
+  "options": [
+    "土星",
+    "地球",
+    "海王星",
+    "木星"
+  ],
+  "answer": 3,
+  "explanation": "木星是太阳系最大的行星。"
+},
+{
+  "id": "xom11",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "离太阳最近的行星是？",
+  "options": [
+    "水星",
+    "金星",
+    "地球",
+    "火星"
+  ],
+  "answer": 0,
+  "explanation": "水星离太阳最近。"
+},
+{
+  "id": "xom12",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "被称为“红色行星”的是？",
+  "options": [
+    "金星",
+    "火星",
+    "木星",
+    "土星"
+  ],
+  "answer": 1,
+  "explanation": "火星因表面氧化铁呈红色。"
+},
+{
+  "id": "xom13",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "月亮绕地球一周大约需要多久？",
+  "options": [
+    "一周",
+    "一年",
+    "一个月",
+    "一天"
+  ],
+  "answer": 2,
+  "explanation": "月球公转周期约27.3天，朔望月约29.5天。"
+},
+{
+  "id": "xom14",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "一年有多少个节气？",
+  "options": [
+    "12个",
+    "20个",
+    "36个",
+    "24个"
+  ],
+  "answer": 3,
+  "explanation": "中国传统历法有二十四节气。"
+},
+{
+  "id": "xom15",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "水的化学式是？",
+  "options": [
+    "H2O",
+    "CO2",
+    "O2",
+    "H2SO4"
+  ],
+  "answer": 0,
+  "explanation": "水由两个氢原子和一个氧原子组成。"
+},
+{
+  "id": "xom16",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "空气中含量最多的气体是？",
+  "options": [
+    "氧气",
+    "氮气",
+    "二氧化碳",
+    "氩气"
+  ],
+  "answer": 1,
+  "explanation": "氮气约占空气体积的78%。"
+},
+{
+  "id": "xom17",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "冰融化成水是什么变化？",
+  "options": [
+    "化学变化",
+    "核变化",
+    "物理变化",
+    "生物变化"
+  ],
+  "answer": 2,
+  "explanation": "融化只改变状态，没有新物质生成。"
+},
+{
+  "id": "xom18",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "正常成年人大约有多少颗恒牙？",
+  "options": [
+    "20颗",
+    "28颗",
+    "36颗",
+    "32颗"
+  ],
+  "answer": 3,
+  "explanation": "成年人恒牙通常为32颗（含智齿）。"
+},
+{
+  "id": "xom19",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "遇到火灾拨打的电话是？",
+  "options": [
+    "119",
+    "110",
+    "120",
+    "122"
+  ],
+  "answer": 0,
+  "explanation": "火警电话是119。"
+},
+{
+  "id": "xom20",
+  "category": "omni",
+  "difficulty": 1,
+  "type": "text",
+  "question": "报警电话是？",
+  "options": [
+    "119",
+    "110",
+    "120",
+    "122"
+  ],
+  "answer": 1,
+  "explanation": "公安报警电话是110。"
+},
+{
+  "id": "xom21",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "人体正常血压的高压（收缩压）一般不超过多少？",
+  "options": [
+    "140 mmHg",
+    "160 mmHg",
+    "100 mmHg",
+    "120 mmHg"
+  ],
+  "answer": 3,
+  "explanation": "正常收缩压一般低于120 mmHg。"
+},
+{
+  "id": "xom22",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "维生素D主要帮助人体吸收哪种元素？",
+  "options": [
+    "钙",
+    "铁",
+    "锌",
+    "钾"
+  ],
+  "answer": 0,
+  "explanation": "维生素D促进钙的吸收。"
+},
+{
+  "id": "xom23",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "地震震级常用哪种标度？",
+  "options": [
+    "华氏度",
+    "里氏震级",
+    "蒲福级",
+    "分贝"
+  ],
+  "answer": 1,
+  "explanation": "里氏震级用于衡量地震大小。"
+},
+{
+  "id": "xom24",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "光在真空中的速度约为每秒多少公里？",
+  "options": [
+    "15万公里",
+    "340公里",
+    "30万公里",
+    "100万公里"
+  ],
+  "answer": 2,
+  "explanation": "光速约为每秒30万公里。"
+},
+{
+  "id": "xom25",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "声音在空气中的传播速度约为每秒多少米？",
+  "options": [
+    "1500米",
+    "30万米",
+    "100米",
+    "340米"
+  ],
+  "answer": 3,
+  "explanation": "常温下声速约340米/秒。"
+},
+{
+  "id": "xom26",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "地球自转一周的时间是？",
+  "options": [
+    "约24小时",
+    "约12小时",
+    "约7天",
+    "约30天"
+  ],
+  "answer": 0,
+  "explanation": "地球自转周期约24小时，形成昼夜。"
+},
+{
+  "id": "xom27",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "指南针的N极指向哪个方向？",
+  "options": [
+    "南方",
+    "北方",
+    "东方",
+    "西方"
+  ],
+  "answer": 1,
+  "explanation": "指南针N极指向北方。"
+},
+{
+  "id": "xom28",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "铁生锈主要是铁与什么发生反应？",
+  "options": [
+    "氮气",
+    "二氧化碳",
+    "氧气和水",
+    "氢气"
+  ],
+  "answer": 2,
+  "explanation": "铁在氧气和水共同作用下生锈。"
+},
+{
+  "id": "xom29",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "人体中被称为“造血工厂”的是？",
+  "options": [
+    "肝脏",
+    "脾脏",
+    "心脏",
+    "骨髓"
+  ],
+  "answer": 3,
+  "explanation": "骨髓是主要的造血器官。"
+},
+{
+  "id": "xom30",
+  "category": "omni",
+  "difficulty": 2,
+  "type": "text",
+  "question": "世界上使用人数最多的语言是？",
+  "options": [
+    "汉语",
+    "英语",
+    "西班牙语",
+    "印地语"
+  ],
+  "answer": 0,
+  "explanation": "以母语人数计，汉语使用人数最多。"
+}
 ];
