@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100e16">
+  <meta name="description" content="万象擂台，答对出拳的百科街机格斗。支持单人闯关与本地双人同屏。">
+  <title>万象擂台 | 百科格斗 PK</title>
+  <link rel="stylesheet" href="./arena.css">
+</head>
+<body>
+<main class="cabinet">
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">ϟ</div><div><h1>万象擂台</h1><span>OMNI ARENA</span></div></div>
+    <div class="tools">
+      <button id="sound" type="button" title="切换音效" aria-pressed="true"><span aria-hidden="true">♫</span> <span id="sound-label">音效开</span></button>
+      <button id="bank" type="button"><span aria-hidden="true">▤</span> 题库</button>
+    </div>
+  </header>
+
+  <section id="arena" class="arena" aria-label="格斗擂台">
+    <div class="arena-world">
+      <img class="backdrop" src="./assets/rooftop.webp" alt="">
+      <div class="ring"></div>
+      <img id="red-fighter" class="fighter red-fighter" src="./assets/red.webp" alt="赤焰，红方格斗家" draggable="false">
+      <img id="blue-fighter" class="fighter blue-fighter" src="./assets/blue.webp" alt="霜刃，蓝方格斗家" draggable="false">
+      <div id="effects" class="effects" aria-hidden="true"></div>
+    </div>
+    <div class="hud">
+      <div class="combatant red">
+        <div class="identity"><span class="player-tag">P1</span><strong>赤焰</strong><span id="red-hp" class="hp">100 / 100</span></div>
+        <div class="health"><div id="red-health"></div></div>
+        <div class="charge"><span id="red-charge"></span></div>
+        <span id="red-combo" class="combo">0 连击</span>
+      </div>
+      <div class="timer"><span id="round-tag">准备就绪</span><strong id="clock">--</strong></div>
+      <div class="combatant blue">
+        <div class="identity"><span id="opponent" class="player-tag">CPU</span><strong>霜刃</strong><span id="blue-hp" class="hp">100 / 100</span></div>
+        <div class="health"><div id="blue-health"></div></div>
+        <div class="charge"><span id="blue-charge"></span></div>
+        <span id="blue-combo" class="combo">0 连击</span>
+      </div>
+    </div>
+    <div id="match-callout" class="match-callout" aria-hidden="true"><strong>VS</strong><span>知识即战力</span></div>
+    <div class="stage-label"><span></span> 天台擂场</div>
+  </section>
+
+  <div class="console">
+    <section class="panel controls" aria-labelledby="mode-title">
+      <div class="section-caption"><span aria-hidden="true">◈</span> <h2 id="mode-title">对战模式</h2></div>
+      <div class="mode-options" aria-label="对战模式">
+        <button id="solo" type="button" aria-pressed="true"><span aria-hidden="true">◉</span><strong>单人闯关</strong><small>三关逐级挑战</small></button>
+        <button id="duo" type="button" aria-pressed="false"><span aria-hidden="true">⚔</span><strong>双人同屏</strong><small>本地抢答 PK</small></button>
+      </div>
+      <button id="start" type="button" class="start">开始对战 <span aria-hidden="true">→</span></button>
+      <p id="mode-help" class="mode-help">答对出拳，答错锁定。连对三题自动放大招。</p>
+    </section>
+
+    <section class="panel questions" aria-labelledby="question">
+      <div class="question-meta"><span id="category">热身 · 百科</span><span id="question-count">对战预览</span></div>
+      <h2 id="question">先答对的人，先出拳。</h2>
+      <div id="answers" class="answers"></div>
+      <p id="feedback" class="feedback" role="status" aria-live="polite">选好模式，按下「开始对战」。</p>
+    </section>
+  </div>
+  <footer><span><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> 玩家 1</span><span><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> 玩家 2</span><span>触屏可直接点选</span></footer>
+</main>
+
+<dialog id="bank-dialog">
+  <form id="question-form" class="dialog-inner">
+    <div class="dialog-title"><h2>自定义题库</h2><button type="button" id="close-bank" aria-label="关闭题库">×</button></div>
+    <p id="bank-count"></p>
+    <label>题目<input name="prompt" required maxlength="110" placeholder="输入一道百科题"></label>
+    <label>分类<input name="category" required maxlength="16" placeholder="例如 体育、动漫"></label>
+    <div class="custom-options">
+      <label>选项 A<input name="a" required maxlength="50"></label>
+      <label>选项 B<input name="b" required maxlength="50"></label>
+      <label>选项 C<input name="c" required maxlength="50"></label>
+      <label>选项 D<input name="d" required maxlength="50"></label>
+    </div>
+    <label>正确选项<select name="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+    <label>解析（选填）<input name="explanation" maxlength="140"></label>
+    <button class="start" type="submit">保存题目 <span aria-hidden="true">+</span></button>
+    <p id="bank-message" role="status"></p>
+    <ul id="custom-list" aria-label="我的题目"></ul>
+  </form>
+</dialog>
+<script type="module" src="./arena.js"></script>
+</body>
+</html>
